@@ -117,6 +117,7 @@ extern bool NOANDSECONDE;// Hardwired
 extern bool SHUTDOWN_CONFIRMATION;
 extern bool FRAM;
 extern wxString BLUETOOTH;
+extern bool TELEM_OUT;
 extern bool XMODEM;
 extern bool SCC;
 extern bool PERSONAMES;
@@ -215,6 +216,7 @@ public:
     wxCheckBox* CheckBoxVARIO;
     wxCheckBox* CheckBoxWS_HOW_HIGH;
     wxCheckBox* CheckBoxXMODEM;
+    wxCheckBox* CheckBoxTELEM_OUT;
     wxChoice* ChoiceA7105PAG;
     wxChoice* ChoiceBLUETOOTH;
     wxChoice* ChoiceCC2500PAG;
@@ -401,6 +403,7 @@ protected:
     static const long ID_STATICTEXT28;
     static const long ID_CHECKBOX34;
     static const long ID_CHOICEBLUETOOTH;
+    static const long ID_CHECKBOX48;
     static const long ID_STATICTEXT30;
     static const long ID_PROTOPCMCHOICE;
     static const long ID_PROTOSERIALCHOICE;
@@ -564,6 +567,8 @@ private:
     void OnChoiceVOICESelect(wxCommandEvent& event);
     void OnCheckBoxNOANDSECONDEClick1(wxCommandEvent& event);
     void OnChoiceEXTSelect2(wxCommandEvent& event);
+    void OnChoiceBLUETOOTHSelect(wxCommandEvent& event);
+    void OnCheckBoxTELEM_OUTClick(wxCommandEvent& event);
     void OnCheckBoxGPSClick1(wxCommandEvent& event);
     void OnCheckBoxVARIOClick2(wxCommandEvent& event);
     void OnCheckBoxWS_HOW_HIGHClick2(wxCommandEvent& event);
