@@ -32,6 +32,9 @@
 
 #include "OpenAVRc.h"
 #include "timers.h"
+#if defined(TELEM_OUT)
+#include "telem_out.h"
+#endif
 
 EEGeneral  g_eeGeneral;
 ModelData  g_model;
@@ -1243,6 +1246,9 @@ void OpenAVRcStart() // Run only if it is not a WDT reboot
 #if defined(BLUETOOTH)
   bluetooth_init();
 #endif
+#if defined(TELEM_OUT)
+  telemOutInit();
+#endif
   doSplash();
   checkAlarm();
   checkAll();
@@ -1273,6 +1279,9 @@ void OpenAVRcClose()
 #if defined(SDCARD)
   closeLogs();
   UmountSD();
+#endif
+#if defined(TELEM_OUT)
+  telemOutStop();
 #endif
 }
 

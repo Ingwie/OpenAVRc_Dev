@@ -66,6 +66,14 @@ Note: This HwSerial driver/module by RC-Navy is mainly based on the arduino Hard
   #define S1_TX_FF_SZ                  41u
   #define S1_RX_FF_SZ                  128u//nedeed by BT +INQ
  #endif
+#elif defined(TELEM_OUT)
+ // TELEM_OUT only transmits telemetry to the ESP32-C3.
+ // Keep the FIFOs deliberately small to save SRAM on ATmega2560.
+ #define S1_TX_FF_SZ                  32u
+ #define S1_RX_FF_SZ                   4u
+#endif
+
+#if defined(U_CLI) || defined(TELEM_OUT)
  #define BT_SERIAL_TX_FIFO_SIZE      S1_TX_FF_SZ // Define here the fifo size (SHALL be a power of 2)
  #define BT_SERIAL_RX_FIFO_SIZE      S1_RX_FF_SZ // Define here the fifo size (SHALL be a power of 2)
 #endif
