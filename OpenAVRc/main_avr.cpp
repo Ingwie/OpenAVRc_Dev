@@ -33,6 +33,10 @@
 
 #include "OpenAVRc.h"
 
+#if defined(TELEM_OUT)
+#include "telem_out.h"
+#endif
+
 extern uint8_t checkTrim(uint8_t event);
 
 #if (defined(CPUM2560) || defined(CPUXMEGA)) && (SERIAL_PROTOCOL == CRSF) && !defined(SIMU)
@@ -49,6 +53,10 @@ void perMain()
   // even with FRSKY disabled. Never decode parameter strings from the ISR.
   // The handler self-limits to once per 10ms.
   if (IS_CRSF_PROTOCOL(s_current_protocol)) CRSF_SportTelemetryMain();
+#endif
+#if defined(TELEM_OUT)
+  // Process the dedicated Serial1 telemetry output in main context.
+  telemOutMain();
 #endif
   uint16_t t0 = getTmr64uS();
   int16_t delta = (nextMixerEndTime - lastMixerDuration) - t0;

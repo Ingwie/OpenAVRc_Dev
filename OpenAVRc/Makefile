@@ -39,6 +39,10 @@ SDCARD = NO
 # Values = NO, HC05
 BLUETOOTH = NO
 
+# Telemetry output on Serial1
+# Values = NO, YES
+TELEM_OUT = NO
+
 # Use xmodem
 # Values = YES, NO
 XMODEM = NO
@@ -1010,6 +1014,15 @@ ifneq ($(BLUETOOTH), NO)
   need_Serial1=YES
   need_uCli = YES
   GUIMODELSRC += gui/menu_general_bluetooth.cpp bluetooth.cpp
+endif
+
+ifeq ($(TELEM_OUT), YES)
+  ifneq ($(BLUETOOTH), NO)
+    $(error TELEM_OUT cannot be used with BLUETOOTH=$(BLUETOOTH))
+  endif
+  CPPDEFS += -DTELEM_OUT
+  need_Serial1=YES
+  CPPSRC += telem_out.cpp
 endif
 
 ifeq ($(XMODEM), YES)
