@@ -181,6 +181,7 @@ bool INV_STICK_LV = 0;
 bool INV_STICK_RV = 0;
 bool INV_STICK_LH = 0;
 wxString BLUETOOTH = ("NO");
+bool TELEM_OUT = 0;
 bool XMODEM = 0;
 bool SCC = 0;
 
@@ -690,6 +691,7 @@ void OpenAVRc_DesktopFrame::LoadConfig(wxString temp)
   configFile->Read(wxT("SHUTDOWN_CONFIRMATION"),&SHUTDOWN_CONFIRMATION);
   configFile->Read(wxT("FRAM"),&FRAM);
   configFile->Read(wxT("BLUETOOTH"),&BLUETOOTH);
+  configFile->Read(wxT("TELEM_OUT"),&TELEM_OUT);
   configFile->Read(wxT("XMODEM"),&XMODEM);
   configFile->Read(wxT("SCC"),&SCC);
   configFile->Read(wxT("PERSONAMES"),&PERSONAMES);
@@ -827,6 +829,7 @@ extern void OpenAVRc_DesktopFrame::SaveConfig()
   configFile->Write(wxT("SHUTDOWN_CONFIRMATION"),SHUTDOWN_CONFIRMATION);
   configFile->Write(wxT("FRAM"),FRAM);
   configFile->Write(wxT("BLUETOOTH"),BLUETOOTH);
+  configFile->Write(wxT("TELEM_OUT"),TELEM_OUT);
   configFile->Write(wxT("XMODEM"),XMODEM);
   configFile->Write(wxT("SCC"),SCC);
   configFile->Write(wxT("PERSONAMES"),PERSONAMES);
