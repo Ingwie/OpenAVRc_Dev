@@ -136,6 +136,7 @@ const long CompilerOptionsFrame::ID_CHOICECYRF6936PAG = wxNewId();
 const long CompilerOptionsFrame::ID_STATICTEXT28 = wxNewId();
 const long CompilerOptionsFrame::ID_CHECKBOX34 = wxNewId();
 const long CompilerOptionsFrame::ID_CHOICEBLUETOOTH = wxNewId();
+const long CompilerOptionsFrame::ID_CHECKBOX48 = wxNewId();
 const long CompilerOptionsFrame::ID_STATICTEXT30 = wxNewId();
 const long CompilerOptionsFrame::ID_PROTOPCMCHOICE = wxNewId();
 const long CompilerOptionsFrame::ID_PROTOSERIALCHOICE = wxNewId();
@@ -386,6 +387,8 @@ CompilerOptionsFrame::CompilerOptionsFrame(wxWindow* parent,wxWindowID id,const 
   CheckBoxXMODEM->SetToolTip(_("Transfert de données"));
   ChoiceBLUETOOTH = new wxChoice(Panel3, ID_CHOICEBLUETOOTH, wxPoint(392,224), wxSize(56,23), 0, 0, 0, wxDefaultValidator, _T("ID_CHOICEBLUETOOTH"));
   StaticText30 = new wxStaticText(Panel3, ID_STATICTEXT30, _("BLUETOOTH"), wxPoint(312,230), wxDefaultSize, 0, _T("ID_STATICTEXT30"));
+  CheckBoxTELEM_OUT = new wxCheckBox(Panel3, ID_CHECKBOX48, _("TELEM_OUT"), wxPoint(312,256), wxSize(136,24), 0, wxDefaultValidator, _T("ID_CHECKBOX48"));
+  CheckBoxTELEM_OUT->SetValue(false);
   ChoicePCM_PROTOCOL = new wxChoice(Panel3, ID_PROTOPCMCHOICE, wxPoint(24,80), wxSize(112,23), 0, 0, 0, wxDefaultValidator, _T("ID_PROTOPCMCHOICE"));
   ChoiceSERIAL_PROTOCOL = new wxChoice(Panel3, ID_PROTOSERIALCHOICE, wxPoint(24,120), wxSize(112,23), 0, 0, 0, wxDefaultValidator, _T("ID_PROTOSERIALCHOICE"));
   StaticText200 = new wxStaticText(Panel3, ID_STATICTEXT200, _("Protocole Pcm"), wxPoint(24,64), wxDefaultSize, 0, _T("ID_STATICTEXT200"));
@@ -514,6 +517,8 @@ CompilerOptionsFrame::CompilerOptionsFrame(wxWindow* parent,wxWindowID id,const 
   Connect(ID_CHECKBOX25,wxEVT_COMMAND_CHECKBOX_CLICKED,(wxObjectEventFunction)&CompilerOptionsFrame::OnCheckBoxPERSONAMESClick);
   Connect(ID_CHECKBOX29,wxEVT_COMMAND_CHECKBOX_CLICKED,(wxObjectEventFunction)&CompilerOptionsFrame::OnCheckBoxPERSONAMESClick);
   Connect(ID_CHECKBOX34,wxEVT_COMMAND_CHECKBOX_CLICKED,(wxObjectEventFunction)&CompilerOptionsFrame::OnCheckBoxXMODEMClick);
+  Connect(ID_CHOICEBLUETOOTH,wxEVT_COMMAND_CHOICE_SELECTED,(wxObjectEventFunction)&CompilerOptionsFrame::OnChoiceBLUETOOTHSelect);
+  Connect(ID_CHECKBOX48,wxEVT_COMMAND_CHECKBOX_CLICKED,(wxObjectEventFunction)&CompilerOptionsFrame::OnCheckBoxTELEM_OUTClick);
   Connect(ID_BUTTON5,wxEVT_COMMAND_BUTTON_CLICKED,(wxObjectEventFunction)&CompilerOptionsFrame::OnButtonEXITClick);
   Connect(ID_BUTTON6,wxEVT_COMMAND_BUTTON_CLICKED,(wxObjectEventFunction)&CompilerOptionsFrame::OnButtonCOMPILEClick);
   Connect(ID_CHECKBOX22,wxEVT_COMMAND_CHECKBOX_CLICKED,(wxObjectEventFunction)&CompilerOptionsFrame::OnCheckBoxPERSONAMESClick);
@@ -676,6 +681,18 @@ CompilerOptionsFrame::CompilerOptionsFrame(wxWindow* parent,wxWindowID id,const 
   CheckBoxSHUTDOWN_CONFIRMATION->SetValue(SHUTDOWN_CONFIRMATION);
   CheckBoxFRAM->SetValue(FRAM);
   ChoiceBLUETOOTH->SetStringSelection(BLUETOOTH);
+  CheckBoxTELEM_OUT->SetValue(TELEM_OUT);
+  if (TELEM_OUT)
+  {
+    BLUETOOTH = "NO";
+    ChoiceBLUETOOTH->SetStringSelection("NO");
+    ChoiceBLUETOOTH->Enable(false);
+  }
+  else if (BLUETOOTH != "NO")
+  {
+    CheckBoxTELEM_OUT->SetValue(false);
+    CheckBoxTELEM_OUT->Enable(false);
+  }
   CheckBoxXMODEM->SetValue(XMODEM);
   CheckBoxSCC->SetValue(SCC);
   CheckBoxPERSONAMES->SetValue(PERSONAMES);
@@ -911,6 +928,7 @@ void CompilerOptionsFrame::BatFunction()
   if (INV_STICK_RV) CompiBat += (" INV_STICK_RV=YES");
   if (INV_STICK_LH) CompiBat += (" INV_STICK_LH=YES");
   CompiBat += (" BLUETOOTH=" + BLUETOOTH);
+  if (TELEM_OUT) CompiBat += (" TELEM_OUT=YES");
   if (XMODEM) CompiBat += (" XMODEM=YES");
   if (SCC) CompiBat += (" SCC=YES");
   if (PERSONAMES)
@@ -1003,6 +1021,7 @@ void CompilerOptionsFrame::CollectDatas()
   SHUTDOWN_CONFIRMATION = CheckBoxSHUTDOWN_CONFIRMATION->GetValue();
   FRAM = CheckBoxFRAM->GetValue();
   BLUETOOTH = ChoiceBLUETOOTH->GetString(ChoiceBLUETOOTH->GetSelection());
+  TELEM_OUT = CheckBoxTELEM_OUT->GetValue();
   XMODEM = CheckBoxXMODEM->GetValue();
   SCC = CheckBoxSCC->GetValue();
   PERSONAMES = CheckBoxPERSONAMES->GetValue();
@@ -1067,6 +1086,33 @@ void CompilerOptionsFrame::CollectDatas()
         }
      }
   if (doNotClose) break;
+  }
+}
+
+void CompilerOptionsFrame::OnChoiceBLUETOOTHSelect(wxCommandEvent& event)
+{
+  wxString selected = ChoiceBLUETOOTH->GetString(ChoiceBLUETOOTH->GetSelection());
+  if (selected != "NO")
+  {
+    CheckBoxTELEM_OUT->SetValue(false);
+    CheckBoxTELEM_OUT->Enable(false);
+  }
+  else
+  {
+    CheckBoxTELEM_OUT->Enable(true);
+  }
+}
+
+void CompilerOptionsFrame::OnCheckBoxTELEM_OUTClick(wxCommandEvent& event)
+{
+  if (CheckBoxTELEM_OUT->GetValue())
+  {
+    ChoiceBLUETOOTH->SetStringSelection("NO");
+    ChoiceBLUETOOTH->Enable(false);
+  }
+  else
+  {
+    ChoiceBLUETOOTH->Enable(true);
   }
 }
 

@@ -310,7 +310,7 @@
 						<object class="wxStaticBox" name="ID_STATICBOX3" variable="StaticBox3" member="yes">
 							<label>Autres paramètres</label>
 							<pos>304,8</pos>
-							<size>472,256</size>
+							<size>472,280</size>
 						</object>
 						<object class="wxStaticBox" name="ID_STATICBOX1" variable="StaticBox1" member="yes">
 							<label>Protocole</label>
@@ -515,10 +515,17 @@
 							<selection>0</selection>
 							<pos>392,224</pos>
 							<size>56,23</size>
+							<handler function="OnChoiceBLUETOOTHSelect" entry="EVT_CHOICE" />
 						</object>
 						<object class="wxStaticText" name="ID_STATICTEXT30" variable="StaticText30" member="yes">
 							<label>BLUETOOTH</label>
 							<pos>312,230</pos>
+						</object>
+						<object class="wxCheckBox" name="ID_CHECKBOX48" variable="CheckBoxTELEM_OUT" member="yes">
+							<label>TELEM_OUT</label>
+							<pos>312,256</pos>
+							<size>136,24</size>
+							<handler function="OnCheckBoxTELEM_OUTClick" entry="EVT_CHECKBOX" />
 						</object>
 						<object class="wxChoice" name="ID_PROTOPCMCHOICE" variable="ChoicePCM_PROTOCOL" member="yes">
 							<selection>0</selection>
