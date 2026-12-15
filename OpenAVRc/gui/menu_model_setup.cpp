@@ -34,6 +34,10 @@
 #include "../OpenAVRc.h"
 #include "menu_model.h"
 
+#ifdef PROTO_HAS_CC2500
+void menuHottTextMode(uint8_t event);
+#endif
+
 #if defined(SIMU) && (SERIAL_PROTOCOL==CRSF)
 void CRSF_ManagePower(void);
 #endif
@@ -157,7 +161,7 @@ void menuModelSetup(uint8_t event)
  (IS_PCM_PROTOCOL(protocol)) ? ITEM_MODEL_PROTOCOL_PARAMS_LINE_3 : \
  (IS_DSM2_SERIAL_PROTOCOL(protocol)) ? ITEM_MODEL_PROTOCOL_PARAMS_LINE_3 : \
  (IS_MULTIMODULE_PROTOCOL(protocol)) ? ITEM_MODEL_PROTOCOL_PARAMS_LINE_7 :  \
- /* LINE_8 required so the last CRSF row (LINE_6 Telemetry) remains reachable. */  (IS_CRSF_PROTOCOL(protocol)) ? ITEM_MODEL_PROTOCOL_PARAMS_LINE_8 :  \
+ /* One extra CRSF row for Link Mode, before RF Power. */  (IS_CRSF_PROTOCOL(protocol)) ? ITEM_MODEL_PROTOCOL_PARAMS_LINE_8+1 :  \
  (IS_SBUS_PROTOCOL(protocol)) ? ITEM_MODEL_PROTOCOL_PARAMS_LINE_3 :  \
  (IS_SUMD_PROTOCOL(protocol)) ? ITEM_MODEL_PROTOCOL_PARAMS_LINE_2 :  \
  (IS_SPIMODULES_PROTOCOL(protocol)) ? ITEM_MODEL_PROTOCOL_PARAMS_LINE_8+2 :   \
@@ -174,7 +178,7 @@ MENU_TAB({ 0, 0, 2, CASE_PERSISTENT_TIMERS(0) 0, 0, 2, CASE_PERSISTENT_TIMERS(0)
   FIELD_PROTOCOL_MAX,
   // Horizontal navigation: LINE_1 is NumRx / Bind / Range for CRSF and SPI.
   // LINE_2 keeps its historical width for Multi/SPI; CRSF forces Hpos to zero there.
-  2, 2, 0, 0, 0, 0, 0, 0,
+  2, 2, 0, 0, 0, 0, 0, 0, 0,
 });
 
  MENU_CHECK(menuTabModel, e_ModelSetup, MODEL_SETUP_MAX_LINES+2);
@@ -195,6 +199,47 @@ MENU_TAB({ 0, 0, 2, CASE_PERSISTENT_TIMERS(0) 0, 0, 2, CASE_PERSISTENT_TIMERS(0)
 
    LcdFlags blink = ((editMode>0) ? BLINK|INVERS : INVERS);
    LcdFlags attr = (sub == k ? blink : 0);
+
+#if (SERIAL_PROTOCOL==CRSF)
+   // Insert Link Mode just after Switch Mode, without changing any existing
+   // case block or the row numbering of other protocols.
+   if (PROTO_IS_SYNC && IS_CRSF_PROTOCOL(protocol))
+   {
+     if (k==ITEM_MODEL_PROTOCOL_PARAMS_LINE_5)
+     {
+       menuHorizontalPosition = 0;
+       lcdDrawTextAtt(INDENT_WIDTH, y, PSTR("Link Mode"), 0);
+#if !defined(SIMU)
+       if (CRSF_LinkModeField())
+       {
+         const uint8_t old=CRSF_LinkModeSelected();
+         lcdDrawTextAtt(MODEL_SETUP_2ND_COLUMN, y, CRSF_LinkModeLabel(old), attr);
+         if (crsf_pwr_state==CRSF_PWR_READY && !crsf_menu_link_pending &&
+             attr && (editMode>0 || p1valdiff))
+         {
+           uint8_t mode=old;
+           CHECK_INCDEC_MODELVAR_ZERO(event, mode, 1);
+           if (mode!=old) CRSF_LinkModeEdited(mode);
+         }
+       }
+       else lcdDrawTextAtt(MODEL_SETUP_2ND_COLUMN, y, STR_CRSF_WAIT_RATE, attr);
+#else
+       static uint8_t mode = 0;
+       lcdDrawTextAtt(MODEL_SETUP_2ND_COLUMN, y,
+                      mode ? PSTR("MAVLink") : PSTR("Normal"), attr);
+       if (attr && (editMode>0 || p1valdiff))
+       {
+         CHECK_INCDEC_MODELVAR_ZERO(event, mode, 1);
+       }
+#endif
+       continue;
+     }
+     // RF Power and Telemetry are displayed one row lower, using their
+     // original code unchanged. Keep all other protocol rows untouched.
+     if (k>ITEM_MODEL_PROTOCOL_PARAMS_LINE_5 && k<=ITEM_MODEL_PROTOCOL_PARAMS_LINE_7)
+       --k;
+   }
+#endif
 
    switch(k)
     {

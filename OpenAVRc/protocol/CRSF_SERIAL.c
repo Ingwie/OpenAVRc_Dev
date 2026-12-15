@@ -1057,6 +1057,28 @@ static uint8_t CRSF_MenuNextSwitch(uint8_t current, int8_t direction)
   }
   return crsf_menu_switch_selected;
 }
+// ELRS Link Mode is independent from Switch Mode (Normal=0, MAVLink=1).
+// The field ID uses bits 0..6 and the read-back mode uses bit 7.
+// A separate byte queues an explicit write: 0=none, 1=Normal, 2=MAVLink.
+// Two bytes of static RAM; no changes to the shared 99-byte p2m layout.
+static volatile uint8_t crsf_menu_link_state = 0;
+static volatile uint8_t crsf_menu_link_pending = 0;
+
+static uint8_t CRSF_LinkModeField(void)
+{
+  return (uint8_t)(crsf_menu_link_state & 0x7FU);
+}
+
+static uint8_t CRSF_LinkModeSelected(void)
+{
+  return (uint8_t)(crsf_menu_link_state >> 7);
+}
+
+static const pm_char *CRSF_LinkModeLabel(uint8_t selected)
+{
+  return selected ? PSTR("MAVLink") : PSTR("Normal");
+}
+
 // ISR owns the mailbox only until CRSF_PWR_FRAGMENT is published.
 // perMain() parses it and requests the next chunk after consumption.
 static volatile uint8_t crsf_pwr_fragment[CRSF_PWR_FRAGMENT_MAX];
@@ -1297,6 +1319,7 @@ static void CRSF_PwrParserNameDone()
              (n==9 && memcmp_P(p,PSTR("TLM Ratio"),9)==0)) crsf_pwr_parse_kind=3;
     else if (n==11 && memcmp_P(p,PSTR("Packet Rate"),11)==0) crsf_pwr_parse_kind=4;
     else if (n==11 && memcmp_P(p,PSTR("Switch Mode"),11)==0) crsf_pwr_parse_kind=6;
+    else if (n==9 && memcmp_P(p,PSTR("Link Mode"),9)==0) crsf_pwr_parse_kind=7;
   }
 }
 
@@ -1325,6 +1348,16 @@ static void CRSF_PwrParserOptionDone()
   {
     // Empty entries are disabled choices (e.g. MAVLink-specific lists).
     crsf_pwr_parse_recognized|=(uint8_t)(1U<<raw);
+  }
+  else if (crsf_pwr_parse_kind==7)
+  {
+    // ELRS 4.x advertises exactly Normal;MAVLink. Do not write an unknown enum.
+    if (raw==0U && crsf_pwr_parse_opt_len==6 &&
+        !memcmp_P(crsf_pwr_parse_opt,PSTR("Normal"),6))
+      crsf_pwr_parse_recognized|=0x01U;
+    else if (raw==1U && crsf_pwr_parse_opt_len==7 &&
+             !memcmp_P(crsf_pwr_parse_opt,PSTR("MAVLink"),7))
+      crsf_pwr_parse_recognized|=0x02U;
   }
   crsf_pwr_parse_opt_len=0;
   crsf_pwr_parse_opt_skip=0;
@@ -1370,6 +1403,12 @@ static void CRSF_PwrParserValue(uint8_t selected)
            (crsf_pwr_parse_recognized&(uint8_t)(1U<<selected)))
   {
     CRSF_SwitchStateWrite(crsf_pwr_field,selected,crsf_pwr_parse_recognized);
+  }
+  else if (crsf_pwr_parse_kind==7 && selected<2U &&
+           crsf_pwr_parse_opt_index==2U && crsf_pwr_parse_recognized==0x03U &&
+           crsf_pwr_field && crsf_pwr_field<128U)
+  {
+    crsf_menu_link_state=(uint8_t)(crsf_pwr_field | (selected<<7));
   }
 }
 
@@ -1514,6 +1553,8 @@ static void CRSF_PowerStartScan(void)
   crsf_menu_rate_count=0;
   crsf_menu_rate_field=0;
   CRSF_SwitchStateWrite(0,0,0);
+  crsf_menu_link_state=0;
+  crsf_menu_link_pending=0;
   crsf_pwr_pending_rate=0;
   crsf_pwr_pending_tlm=0;
   CRSF_PwrParserReset();
@@ -1536,6 +1577,8 @@ static void CRSF_PowerInit(void)
   pulses2MHz.crsf_st.elrs_reuse.boot_pending=0;
   pulses2MHz.crsf_st.elrs_reuse.refresh_requested=0;
   crsf_pwr_boot_pending=1;
+  crsf_menu_link_state=0; // Normal locally until the module reports its actual mode.
+  crsf_menu_link_pending=0; // No automatic write on boot or model change.
   crsf_pwr_init_tick=getTmr10ms();
   crsf_pwr_display_power=0;
   crsf_pwr_tlm_display=0xFF;
@@ -1629,9 +1672,19 @@ static void CRSF_RateEdited(uint8_t selected)
   crsf_pwr_pending_rate|=CRSF_PENDING_RATE;
 }
 
+static void CRSF_LinkModeEdited(uint8_t selected)
+{
+  const uint8_t saved=SREG;
+  cli();
+  if (crsf_pwr_state==CRSF_PWR_READY && CRSF_LinkModeField() &&
+      selected<2U && selected!=CRSF_LinkModeSelected())
+    crsf_menu_link_pending=(uint8_t)(selected+1U);
+  SREG=saved;
+}
+
 static void CRSF_SwitchEdited(uint8_t selected)
 {
-  if (crsf_pwr_state!=CRSF_PWR_READY || !crsf_menu_switch_field ||
+  if (CRSF_LinkModeSelected() || crsf_pwr_state!=CRSF_PWR_READY || !crsf_menu_switch_field ||
       !CRSF_SwitchSelectable(selected)) return;
   CRSF_SetRequestedSwitch(selected);
   crsf_pwr_pending_rate|=CRSF_PENDING_SWITCH;
@@ -1639,7 +1692,7 @@ static void CRSF_SwitchEdited(uint8_t selected)
 
 static void CRSF_TlmEdited(uint8_t selected)
 {
-  if (crsf_pwr_state!=CRSF_PWR_READY || !crsf_pwr_tlm_id) return;
+  if (CRSF_LinkModeSelected() || crsf_pwr_state!=CRSF_PWR_READY || !crsf_pwr_tlm_id) return;
   if (CRSF_PwrTlmRaw(selected)==0xFF) return;
   crsf_pwr_requested_tlm=selected;
   crsf_pwr_pending_tlm=1;
@@ -1827,6 +1880,17 @@ static uint8_t CRSF_PowerSendRequest()
   if (state==CRSF_PWR_READY)
   {
     // On explicit editing only. Module remains the source of truth.
+    if (crsf_menu_link_pending)
+    {
+      const uint8_t selected=(uint8_t)(crsf_menu_link_pending-1U);
+      crsf_menu_link_pending=0;
+      if (CRSF_LinkModeField() && selected<2U && selected!=CRSF_LinkModeSelected())
+      {
+        CRSF_PwrPacket(CRSF_TYPE_SETTINGS_WRITE,CRSF_LinkModeField(),selected);
+        CRSF_PowerScheduleRefresh(); // re-read Link Mode, Switch Mode and TLM Ratio
+        return 1;
+      }
+    }
     if ((crsf_pwr_pending_rate&CRSF_PENDING_RATE) && crsf_menu_rate_field)
     {
       const uint8_t selected=CRSF_RequestedRate();
@@ -1843,7 +1907,7 @@ static uint8_t CRSF_PowerSendRequest()
     {
       const uint8_t selected=CRSF_RequestedSwitch();
       crsf_pwr_pending_rate&=(uint8_t)~CRSF_PENDING_SWITCH;
-      if (CRSF_SwitchSelectable(selected))
+      if (!CRSF_LinkModeSelected() && CRSF_SwitchSelectable(selected))
       {
         CRSF_PwrPacket(CRSF_TYPE_SETTINGS_WRITE,crsf_menu_switch_field,selected);
         CRSF_PowerScheduleRefresh(); // module remains authoritative
@@ -1854,7 +1918,7 @@ static uint8_t CRSF_PowerSendRequest()
     {
       const uint8_t raw=CRSF_PwrTlmRaw(crsf_pwr_requested_tlm);
       crsf_pwr_pending_tlm=0;
-      if (raw!=0xFF)
+      if (!CRSF_LinkModeSelected() && raw!=0xFF)
       {
         CRSF_PwrPacket(CRSF_TYPE_SETTINGS_WRITE,crsf_pwr_tlm_id,raw);
         CRSF_PowerScheduleRefresh();
@@ -2584,6 +2648,8 @@ const void *CRSF_Cmds(enum ProtoCmds cmd)
       crsf_pwr_state=CRSF_PWR_IDLE;
       crsf_pwr_boot_pending=0;
       crsf_pwr_refresh_requested=0;
+      crsf_menu_link_state=0;
+      crsf_menu_link_pending=0;
 #endif
       CRSF_Reset();
       return 0;
