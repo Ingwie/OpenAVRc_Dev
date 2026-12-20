@@ -31,14 +31,13 @@ void RF2500_Init(uint8_t payload_length, bool scramble)
 }
 
 uint16_t crc;
-uint16_t crc16_polynomial = 0x1021;    // Default CRC crc16_polynomial
 
 void crc16_update(uint8_t a, uint8_t bits)
 {
   crc ^= a << 8;
     while(bits--)
     if (crc & 0x8000)
-    crc = (crc << 1) ^ crc16_polynomial;
+    crc = (crc << 1) ^ 0x1021;
     else
     crc = crc << 1;
 }
