@@ -1527,6 +1527,9 @@ static uint16_t HOTT_cb()
         {
          // Native OpenAVRc HoTT: receiver link + motor/battery sensors.
          HOTT_oavrc_process_telemetry(telem_save_data_buff);
+         // Show menuHottTextMode menu only with a working telemetry link
+         (frskyStreaming != 0) ? RfOptionSettings.rfOptionBool3Used = 1 : RfOptionSettings.rfOptionBool3Used = 0;
+
         }
 #endif
 /*
@@ -1672,6 +1675,7 @@ static uint16_t HOTT_cb()
 
 static void HOTT_initialize(uint8_t bind)
 {
+ RfOptionSettings.rfOptionBool3Used = 0;
  HOTT_BIND_P2M = bind;
  CC2500_Reset();
  loadrfidaddr();
