@@ -41,31 +41,13 @@
 #include <conio.h>
 #include <windows.h>
 
-#include "tserial.h"
-
-int Tserial::scanBle(std::vector<std::wstring>& labels, bool (*pulse)(void*), void* user)
-{
- disconnect();
- return ble->scan(labels,pulse,user);
-}
-int Tserial::connectBle(unsigned index, bool (*pulse)(void*), void* user)
-{
- return ble->openIndex(index,pulse,user);
-}
-
-bool Tserial::isBle() const { return ble->active(); }
-int Tserial::bleCommand(const char *cmd, int len)
-{
- if(!cmd || len<=0 || len>=100 || strlen(cmd)!=(size_t)len) return 0;
- return ble->sendBytes(cmd,len,true);
-}
+#include "Tserial.h"
 
 /* -------------------------------------------------------------------- */
 /* -------------------------    Tserial   ----------------------------- */
 /* -------------------------------------------------------------------- */
 Tserial::Tserial()
 {
- ble = new BleNative;
  parityMode       = spNONE;
  port[0]          = 0;
  rate             = 0;
@@ -77,7 +59,6 @@ Tserial::Tserial()
 /* -------------------------------------------------------------------- */
 Tserial::~Tserial()
 {
- delete ble;
  if (serial_handle!=INVALID_HANDLE_VALUE)
   CloseHandle(serial_handle);
  serial_handle = INVALID_HANDLE_VALUE;
@@ -87,7 +68,6 @@ Tserial::~Tserial()
 /* -------------------------------------------------------------------- */
 void Tserial::disconnect(void)
 {
- ble->stop();
  if (serial_handle!=INVALID_HANDLE_VALUE)
   CloseHandle(serial_handle);
  serial_handle = INVALID_HANDLE_VALUE;
@@ -97,12 +77,6 @@ void Tserial::disconnect(void)
 /* -------------------------------------------------------------------- */
 int  Tserial::connect          (char *port_arg, int rate_arg, serial_parity parity_arg)
 {
- if(port_arg && !strcmp(port_arg,"BLE"))
-  {
-   disconnect();
-   return ble->start();
-  }
- ble->stop();
  int erreur;
  DCB  dcb;
  COMMTIMEOUTS cto = { 0, 0, 0, 0, 0 }; /* always block */
@@ -225,7 +199,6 @@ void Tserial::sendChar(char data)
 /* -------------------------------------------------------------------- */
 void Tserial::sendArray(char *buffer, int len)
 {
- if(isBle()) { ble->sendBytes(buffer,len); return; }
  unsigned long result;
 
  if (serial_handle!=INVALID_HANDLE_VALUE)
@@ -237,7 +210,7 @@ void Tserial::sendArray(char *buffer, int len)
 /* -------------------------------------------------------------------- */
 char Tserial::getChar(void)
 {
- char c = 0;
+ char c;
  getArray(&c, 1);
  return(c);
 }
@@ -247,7 +220,6 @@ char Tserial::getChar(void)
 /* -------------------------------------------------------------------- */
 int  Tserial::getArray         (char *buffer, int len)
 {
- if(isBle()) return ble->receive(buffer,len);
  unsigned long read_nbr;
 
  read_nbr = 0;
@@ -262,7 +234,6 @@ int  Tserial::getArray         (char *buffer, int len)
 /* -------------------------------------------------------------------- */
 int Tserial::getNbrOfBytes    (void)
 {
- if(isBle()) return ble->count();
  struct _COMSTAT status;
  int             n;
  unsigned long   etat;
@@ -282,7 +253,6 @@ int Tserial::getNbrOfBytes    (void)
 //////////// ADDS FOR XMODEM SUPPORT //////////////// Ingwie
 uint8_t Tserial::available()
 {
- if(isBle()) return ble->count()!=0;
  return (uint8_t)getNbrOfBytes();
 }
 
@@ -293,14 +263,12 @@ char Tserial::read()
 
 uint16_t Tserial::write(char c)
 {
- if(isBle()) return ble->sendBytes(&c,1);
  sendChar(c);
  return 1;
 }
 
 uint16_t Tserial::write(const uint8_t * buffer, uint16_t len)
 {
- if(isBle()) return ble->sendBytes(buffer,len);
  unsigned long result;
 
  if (serial_handle!=INVALID_HANDLE_VALUE)
@@ -311,10 +279,5 @@ uint16_t Tserial::write(const uint8_t * buffer, uint16_t len)
 void Tserial::flush()
 {
  char trash[128];
- if(isBle())
-  {
-   while(ble->receive(trash,sizeof(trash))) {}
-   return;
-  }
  getArray(trash,(getNbrOfBytes() > 128 ? 128 : getNbrOfBytes()));  // flush buffer
 }

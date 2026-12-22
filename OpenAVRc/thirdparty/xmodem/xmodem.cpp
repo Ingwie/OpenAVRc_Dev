@@ -230,54 +230,9 @@ int16_t GetXmodemBlock(char *pBuf, int16_t cbSize)
   * Call this function to write one byte of data to the serial port.  Typically
   * this is used to send things like an ACK or NAK byte.
 **/
-#if !defined(DESKTOP) && !defined(SIMU)
-// OpenAVRc Serial1 uses a small TX FIFO (41 bytes, 40 usable).
-// Print() queues only; Println() normally starts the interrupt-driven TX.
-// XMODEM cannot wait for Println(): NAK/ACK must start immediately and a
-// 133-byte CRC packet must be streamed while the FIFO is being drained.
-// Keep Serial1, its RX ISR, and the FIFO sizes unchanged.
-static __attribute__((noinline)) bool WriteXmodemUart(const uint8_t *pBuf, uint8_t cbSize)
+void WriteXmodemChar(uint8_t bVal)
 {
- while(cbSize)
-  {
-   bool queued = false;
-   const uint16_t started = GET_TICK();
-   do
-    {
-     // Prevent the TX ISR from emptying the FIFO between the available
-     // test and BT_Ser_SendTxBuffer() (which pops the first byte if idle).
-     ATOMIC_BLOCK(ATOMIC_RESTORESTATE)
-      {
-       if(!BT_TX_Fifo.isFull())
-        {
-         BTSERPRINT((char)*pBuf);
-         queued = true;
-        }
-       if(BT_TX_Fifo.available()) BT_Ser_SendTxBuffer();
-      }
-     if(!queued)
-      {
-       YIELD_TO_PRIO_TASK(); // interrupts enabled: UART drains, mixer runs
-       if((uint16_t)(GET_TICK() - started) >= (uint16_t)SILENCE_TIMEOUT_MS)
-        return false; // TX stalled: abort rather than hang or drop bytes
-      }
-    }
-   while(!queued);
-   ++pBuf;
-   --cbSize;
-  }
- return true;
-}
-#endif
-
-bool WriteXmodemChar(uint8_t bVal)
-{
-#if !defined(DESKTOP) && !defined(SIMU)
- return WriteXmodemUart(&bVal, 1);
-#else
  BTSERPRINT(bVal);
- return true;
-#endif
 }
 
 /** \ingroup xmodem_internal
@@ -289,14 +244,9 @@ bool WriteXmodemChar(uint8_t bVal)
   * Call this function to write data via the serial port, specifying the number of
   * bytes to write.
 **/
-bool WriteXmodemBlock(const void *pBuf, uint8_t cbSize)
+void WriteXmodemBlock(const void *pBuf, uint8_t cbSize)
 {
-#if !defined(DESKTOP) && !defined(SIMU)
- return WriteXmodemUart((const uint8_t *)pBuf, cbSize);
-#else
  BTSERPRINT2((const uint8_t *)pBuf, cbSize);
- return true;
-#endif
 }
 
 /** \ingroup xmodem_internal
@@ -343,10 +293,7 @@ uint8_t ValidateSEQC(XModemCBufSt_t *pX, uint8_t bSeq)
   * This function will return zero on success, a negative value on error, and a positive
   * value if the transfer was canceled by the server.
 **/
-#if !defined(SIMU)
-__attribute__((optimize("Os"), noinline))
-#endif
-int8_t ReceiveXmodem(XModemSt_t *pX, int32_t remaining)
+int8_t ReceiveXmodem(XModemSt_t *pX)
 {
  uint8_t ecount, ec2;
  int32_t etotal, filesize, block;
@@ -378,24 +325,19 @@ int8_t ReceiveXmodem(XModemSt_t *pX, int32_t remaining)
     }
    else
     {
-     // CRC always covers 128 bytes. Only the file write may be shorter.
-     if(remaining == 0) return -10;
-     uint8_t useful = XMODEM_PACKET_SIZE;
-     if(remaining > 0 && remaining < XMODEM_PACKET_SIZE) useful = (uint8_t)remaining;
-     if(FILE_WRITE_CHUNK(pX->fd, &(pX->buf.aDataBuf), useful) != useful)
+     if(FILE_WRITE_CHUNK(pX->fd, &(pX->buf.aDataBuf), XMODEM_PACKET_SIZE) != XMODEM_PACKET_SIZE)
       {
        return -2; // write error on output file
       }
      cY = _ACK_; // send ACK
      block ++;
-     filesize += useful;
-     if(remaining > 0) remaining -= useful;
+     filesize += XMODEM_PACKET_SIZE; // TODO:  need method to avoid extra crap at end of file
      ecount = 0; // zero out error count for next packet
     }
    ec2 = 0;   //  ** error count #2 **
    while(ecount < TOTAL_ERROR_COUNT && ec2 < ACK_ERROR_COUNT) // ** loop to get SOH or EOT character **
     {
-     if(!WriteXmodemChar(cY)) return -4; // TX stalled
+     WriteXmodemChar(cY); // ** output appropriate command char **
      if(GetXmodemBlock(&(pX->buf.cSOH), 1) == 1)
       {
        if(pX->buf.cSOH == _CAN_) // ** CTRL-X 'CAN' - terminate
@@ -405,8 +347,7 @@ int8_t ReceiveXmodem(XModemSt_t *pX, int32_t remaining)
         }
        else if(pX->buf.cSOH == _EOT_) // ** EOT - end
         {
-         if(remaining > 0) return -10; // premature EOT
-         if(!WriteXmodemChar(_ACK_)) return -4; // TX stalled
+         WriteXmodemChar(_ACK_); // ** send an ACK (most XMODEM protocols expect THIS)
 //          WriteXmodemChar(pX->ser, _ENQ_); // ** send an ENQ
          return 0; // I am done
         }
@@ -464,9 +405,6 @@ int8_t ReceiveXmodem(XModemSt_t *pX, int32_t remaining)
   * This function will return zero on success, a negative value on error, and a positive
   * value if the transfer was canceled by the receiver.
 **/
-#if !defined(SIMU)
-__attribute__((optimize("Os"), noinline))
-#endif
 int8_t SendXmodem(XModemSt_t *pX)
 {
  uint8_t ecount, ec2;
@@ -480,7 +418,7 @@ int8_t SendXmodem(XModemSt_t *pX)
 // ** already got first 'NAK' character on entry as pX->buf.cSOH  **
  filesize = FILE_SIZE(pX->fd);
 #ifdef DESKTOP
- GaugeCpy->SetRange(filesize > 0 ? filesize : 1);
+ GaugeCpy->SetRange(filesize);
 #endif // DESKTOP
  do
   {
@@ -493,7 +431,7 @@ int8_t SendXmodem(XModemSt_t *pX)
     {
      for(i1 = 0; i1 < CNX_TRY_COUNT_MAX; i1++)
       {
-       if(!WriteXmodemChar(_EOT_)) return -4; // TX stalled
+       WriteXmodemChar(_EOT_); // ** send an EOT marking end of transfer
        if(GetXmodemBlock(&(pX->buf.cSOH), 1) != 1) // this takes up to 5 seconds
         {
          // nothing returned - try again?
@@ -543,7 +481,8 @@ int8_t SendXmodem(XModemSt_t *pX)
      pX->buf.wCRC = CalcCRC(pX->buf.aDataBuf, XMODEM_PACKET_SIZE);
      GenerateSEQC(&(pX->buf), block);
      // send it
-     if(!WriteXmodemBlock(&(pX->buf), sizeof(pX->buf))) return -4; // TX stalled
+      WriteXmodemBlock(&(pX->buf), sizeof(pX->buf));
+     // TODO: handle write error (send ctrl+X ?)
     }
    ec2 = 0;
    while(ecount < TOTAL_ERROR_COUNT && ec2 < ACK_ERROR_COUNT) // loop to get ACK or NACK
@@ -605,26 +544,22 @@ int8_t SendXmodem(XModemSt_t *pX)
   * This function will return zero on success, a negative value on error, and a positive
   * value if the transfer was canceled by the receiver.
 **/
-#if !defined(SIMU)
-__attribute__((optimize("Os"), noinline))
-#endif
-int8_t XReceiveSub(XModemSt_t *pX, int32_t expected)
+int8_t XReceiveSub(XModemSt_t *pX)
 {
  uint8_t i1;
 
  for(i1 = 0; i1 < CNX_TRY_COUNT_MAX; i1++)
   {
-   if(!WriteXmodemChar(_NAK_)) return -4; // OpenAVRc starts CRC mode with NAK
+   WriteXmodemChar(_NAK_); // switch to NAK for XMODEM Checksum
    if(GetXmodemBlock(&(pX->buf.cSOH), 1) == 1)
     {
      if(pX->buf.cSOH == _SOH_) // SOH - packet is on its way
       {
-       return ReceiveXmodem(pX, expected);
+       return ReceiveXmodem(pX);
       }
      else if(pX->buf.cSOH == _EOT_) // an EOT [blank file?  allow this?]
       {
-       if(expected == 0) return WriteXmodemChar(_ACK_) ? 0 : -4;
-       return expected > 0 ? -10 : 1; // canceled
+       return 1; // canceled
       }
      else if(pX->buf.cSOH == _CAN_) // cancel
       {
@@ -650,9 +585,6 @@ int8_t XReceiveSub(XModemSt_t *pX, int32_t expected)
   * This function will return zero on success, a negative value on error, and a positive
   * value if the transfer was canceled by the receiver.
 **/
-#if !defined(SIMU)
-__attribute__((optimize("Os"), noinline))
-#endif
 int8_t XSendSub(XModemSt_t *pX)
 {
  uint16_t ulStart;
@@ -679,27 +611,11 @@ int8_t XSendSub(XModemSt_t *pX)
  return -3; // fail
 }
 
-#ifndef DESKTOP
-#if !defined(SIMU)
-__attribute__((optimize("Os"), noinline))
-#endif
-int32_t XFileSize(const char *szFilename)
-{
- FILE_DESC fd = FILE_OPEN_FOR_READ(szFilename);
- if(!fd) return -1;
- int32_t bytes = FILE_SIZE(fd);
- FILE_CLOSE(fd);
- return bytes;
-}
-#endif
-
-#if !defined(SIMU)
-__attribute__((optimize("Os"), noinline))
-#endif
-int8_t XReceiveSized(const char *szFilename, int32_t expected)
+int8_t XReceive( const char *szFilename)
 {
  int8_t iRval;
 
+ ReBuff.xx.fd = NULL;
  if(FILE_EXISTS(szFilename))
   {
    //FILE_DELETE(szFilename);
@@ -710,48 +626,21 @@ int8_t XReceiveSized(const char *szFilename, int32_t expected)
   {
    return -9; // can't create file
   }
- iRval = XReceiveSub(&ReBuff.xx, expected);
-#if !defined(DESKTOP) && !FAT_DELAY_DIRENTRY_UPDATE
- // The open FAT handle already contains the directory entry of the file.
- // Delete before closing: fat_close_file() clears the handle.
+ iRval = XReceiveSub(&ReBuff.xx);
+ FILE_CLOSE(ReBuff.xx.fd);
  if(iRval)
   {
    WriteXmodemChar(_CAN_); // cancel (make sure)
-   fat_delete_file(ReBuff.xx.fd->fs, &ReBuff.xx.fd->dir_entry);
+   FILE_DELETE(szFilename); // delete file on error
   }
- FILE_CLOSE(ReBuff.xx.fd);
-#elif !defined(DESKTOP)
- // With delayed directory updates, close before deleting the entry.
- if(iRval) SD_dir_entry = ReBuff.xx.fd->dir_entry;
- FILE_CLOSE(ReBuff.xx.fd);
- if(iRval)
-  {
-   WriteXmodemChar(_CAN_);
-   fat_delete_file(SD_filesystem, &SD_dir_entry);
-  }
-#else
- FILE_CLOSE(ReBuff.xx.fd);
- if(iRval)
-  {
-   WriteXmodemChar(_CAN_);
-   FILE_DELETE(szFilename);
-  }
-#endif
  return iRval;
 }
 
-int8_t XReceive( const char *szFilename)
-{
- return XReceiveSized(szFilename, -1); // legacy: keep whole blocks
-}
-
-#if !defined(SIMU)
-__attribute__((optimize("Os"), noinline))
-#endif
 int8_t XSend(const char *szFilename)
 {
  int8_t iRval;
 
+ ReBuff.xx.fd = NULL;
  ReBuff.xx.fd = FILE_OPEN_FOR_READ(szFilename);
  if(!ReBuff.xx.fd)
   {

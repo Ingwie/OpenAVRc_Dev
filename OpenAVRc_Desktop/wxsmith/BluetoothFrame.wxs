@@ -15,16 +15,9 @@
 			</object>
 			<object class="wxComboBox" name="ID_COMBOBOX1" variable="ComboBoxCom" member="yes">
 				<pos>64,32</pos>
-				<size>80,23</size>
-				<style>wxCB_READONLY</style>
+				<size>72,23</size>
 				<handler function="OnComboBoxComSelected" entry="EVT_COMBOBOX" />
 				<handler function="OnComboBoxComDropdown" entry="EVT_COMBOBOX_DROPDOWN" />
-			</object>
-			<object class="wxStaticText" name="ID_BLESTATUS" variable="BleStatus" member="yes">
-				<label></label>
-				<pos>152,34</pos>
-				<size>152,20</size>
-				<style>wxST_NO_AUTORESIZE</style>
 			</object>
 			<object class="wxStaticText" name="ID_STATICTEXT1" variable="StaticText1" member="yes">
 				<label>Port :</label>

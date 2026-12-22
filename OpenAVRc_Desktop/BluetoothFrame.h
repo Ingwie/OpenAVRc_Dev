@@ -90,7 +90,6 @@ public:
  wxStaticBox* StaticBoxCom;
  wxStaticBox* StaticBoxLocal1;
  wxStaticBox* StaticBoxSD;
- wxStaticText* BleStatus;
  wxStaticText* StaticText1;
  wxStaticText* StaticText2;
  wxStaticText* StaticTextFreeMem;
@@ -104,7 +103,6 @@ protected:
  //(*Identifiers(BluetoothFrame)
  static const long ID_STATICBOX1;
  static const long ID_COMBOBOX1;
- static const long ID_BLESTATUS;
  static const long ID_STATICTEXT1;
  static const long ID_STATICTEXT2;
  static const long ID_STATICTEXT3;
@@ -253,8 +251,8 @@ wxFile *FileOpenForRead(char *FullFileName);
 #ifdef USESERIAL
 #define BTRXFIFOAVAILABLE                  (BTComPort->available())
 #define BTRXFIFOPOP                        BTComPort->read()
-#define BTSERPRINT(x)                      do { if(!BTComPort->write(x) && BTComPort->isBle()) return false; } while(0)
-#define BTSERPRINT2(x,y)                   do { if(BTComPort->write(x,y)!=(y) && BTComPort->isBle()) return false; } while(0)
+#define BTSERPRINT(x)                      BTComPort->write(x)
+#define BTSERPRINT2(x,y)                   BTComPort->write(x,y)
 #define BTSERFLUSHRX()                     BTComPort->flush()
 #else
 #define BTRXFIFOAVAILABLE (tcpResponce.size() > 0)
@@ -292,7 +290,6 @@ union ReusableBuffer
 };
 extern ReusableBuffer ReBuff;
 extern int8_t XReceive(const char *szFilename);
-extern int8_t XReceiveSized(const char *szFilename, int32_t expected);
 extern int8_t XSend(const char *szFilename);
 extern void Set_BluetoothFrame_Gauge_Pointer(wxGauge* g);
 

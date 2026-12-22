@@ -115,18 +115,6 @@
 			<Option link="0" />
 		</Unit>
 		<Unit filename="../OpenAVRc/uCli.h" />
-		<Unit filename="BLEScanDialog.cpp">
-			<Option target="Debug" />
-			<Option target="Release" />
-		</Unit>
-		<Unit filename="BLEScanDialog.h" />
-		<Unit filename="wxsmith/BLEScanDialog.wxs" />
-		<Unit filename="BLESelectDialog.cpp">
-			<Option target="Debug" />
-			<Option target="Release" />
-		</Unit>
-		<Unit filename="BLESelectDialog.h" />
-		<Unit filename="wxsmith/BLESelectDialog.wxs" />
 		<Unit filename="BluetoothFrame.cpp" />
 		<Unit filename="BluetoothFrame.h" />
 		<Unit filename="CommunicationsFrame.cpp" />
@@ -143,13 +131,6 @@
 		<Unit filename="Voice_choice.h" />
 		<Unit filename="resource.rc">
 			<Option compilerVar="WINDRES" />
-		</Unit>
-		<Unit filename="serial/ble_native.h" />
-		<Unit filename="serial/ble_winrt.h" />
-		<Unit filename="serial/ble_protocol.h" />
-		<Unit filename="serial/ble_native.cpp">
-			<Option target="Debug" />
-			<Option target="Release" />
 		</Unit>
 		<Unit filename="serial/tserial.cpp">
 			<Option target="Debug" />
@@ -180,8 +161,6 @@
 					<wxFrame wxs="wxsmith/VoiceEditFrame.wxs" src="VoiceEditFrame.cpp" hdr="VoiceEditFrame.h" fwddecl="0" i18n="1" name="VoiceEditFrame" language="CPP" />
 					<wxFrame wxs="wxsmith/Voice_choice.wxs" src="Voice_choice.cpp" hdr="Voice_choice.h" fwddecl="0" i18n="1" name="Voice_choice" language="CPP" />
 					<wxFrame wxs="wxsmith/BluetoothFrame.wxs" src="BluetoothFrame.cpp" hdr="BluetoothFrame.h" fwddecl="0" i18n="1" name="BluetoothFrame" language="CPP" />
-					<wxDialog wxs="wxsmith/BLEScanDialog.wxs" src="BLEScanDialog.cpp" hdr="BLEScanDialog.h" fwddecl="0" i18n="1" name="BLEScanDialog" language="CPP" />
-					<wxDialog wxs="wxsmith/BLESelectDialog.wxs" src="BLESelectDialog.cpp" hdr="BLESelectDialog.h" fwddecl="0" i18n="1" name="BLESelectDialog" language="CPP" />
 				</resources>
 			</wxsmith>
 		</Extensions>
