@@ -162,11 +162,14 @@ void BT_Ser_Print(const uint8_t * data, uint8_t len)
 #if defined(CPUM2560)
 ISR(USART_RX_vect_N(TLM_USART1))
 {
-   // Check error(s) flags
- if (!(UCSRA_N(TLM_USART1) & (_BV(FE_N(TLM_USART1)) | _BV(DOR_N(TLM_USART1)) | _BV(UPE_N(TLM_USART1)))))
+   // Read the status BEFORE UDR; always consume UDR, even on UART error.
+   // Otherwise RXC remains set and the RX interrupt can repeat indefinitely.
+ uint8_t status = UCSRA_N(TLM_USART1);
+ uint8_t data = UDR_N(TLM_USART1);
+ if (!(status & (_BV(FE_N(TLM_USART1)) | _BV(DOR_N(TLM_USART1)) | _BV(UPE_N(TLM_USART1)))))
   {
    // No error, store data in the buffer if there is room
-   BT_RX_Fifo.push(UDR_N(TLM_USART1));
+   BT_RX_Fifo.push(data);
   }
  else
   {
