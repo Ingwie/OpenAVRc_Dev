@@ -196,18 +196,6 @@ enum
  HOTT_RX2   = 0x05,
 };
 
-/*
-#if defined(HOTT_FW_TELEMETRY) && !defined(FRSKY)
- #define HOTT_SENSOR_TYPE 6
- #define HOTT_SENSOR_SEARCH_PERIOD 2000
- uint8_t HOTT_sensor_cur=0;
- uint8_t HOTT_sensor_pages=0;
- uint8_t HOTT_sensor_valid=false;
- uint8_t HOTT_sensor_ok[HOTT_SENSOR_TYPE];
- uint8_t HOTT_sensor_seq=0;
-#endif
-*/
-
 #if defined(FRSKY)
 // ---------------------------------------------------------------------------
 // Native OpenAVRc HoTT poller.
@@ -1073,7 +1061,9 @@ static void HOTT_dbg_text_capture(const uint8_t *buf)
 void menuHottTextMode(uint8_t event)
 {
   if(!HOTT_Txt_Entered) {
+#if defined(SDCARD)
     closeLogIfActived();
+#endif
     HOTT_Txt_Entered = 1U;
     HOTT_dbg_text_set(1U);
   }
@@ -1367,44 +1357,6 @@ static void HOTT_prep_data_packet()
   }
 #endif
 
-/*
-#if defined(HOTT_FW_TELEMETRY) && !defined(FRSKY)
- if(!HOTT_BIND_P2M)
-  {
-   static uint8_t prev_SerialRX_val=0;
-   if(HoTT_SerialRX)
-    {
-     //Text mode
-     uint8_t sensor=HoTT_SerialRX_val&0xF0;
-     if((sensor&0x80) && sensor!=0xF0 && (HoTT_SerialRX_val&0x0F) >= 0x07)
-      {
-       //Valid Text query
-       if(sensor==0x80) HoTT_SerialRX_val&=0x0F;	// RX only
-       if(prev_SerialRX_val!=HoTT_SerialRX_val)
-        {
-         prev_SerialRX_val=HoTT_SerialRX_val;
-         packet_p2M[28] = HoTT_SerialRX_val;			// send the button being pressed only once
-        }
-       else
-        packet_p2M[28] = HoTT_SerialRX_val | 0x0F;	// no button pressed
-      }
-     else
-      packet_p2M[28] = 0x0F;							// RX, no button pressed
-     if(sub_protocol == HOTT_SYNC)
-      packet_p2M[29] = ((HOTT_sensor_seq+1)<<3) | 1;	// Telemetry packet sequence
-     else
-      packet_p2M[29] = 0x01;							// 0x01->Text config menu
-    }
-   else
-    {
-     packet_p2M[28] = 0x89+HOTT_sensor_cur;				// 0x89/8A/8B/8C/8D/8E during normal packets
-     if(sub_protocol == HOTT_SYNC)
-      packet_p2M[29] = ((HOTT_sensor_seq+1)<<3) | 2;	// Telemetry packet sequence
-    }
-  }
-#endif
-*/
-
  // packet_p2M[28] already contains the selected HoTT sensor ID.
  CC2500_WriteReg(CC2500_06_PKTLEN, HOTT_TX_PACKET_LEN);
  CC2500_WriteRegisterMulti(CC2500_3F_TXFIFO, packet_p2M, HOTT_TX_PACKET_LEN);
@@ -1532,140 +1484,8 @@ static uint16_t HOTT_cb()
 
         }
 #endif
-/*
-#if defined(HOTT_FW_TELEMETRY) && !defined(FRSKY)
-//#if defined(FRSKY)
-//          if (g_model.rfOptionBool1) // telemetry on? // TODO ....
-       else
-        {
-         //Telemetry
-         // [0..4] = TXID
-         // [5..9] = RXID
-         // [10] = holds warnings issued by hott devices
-         // [11] = telmetry pages. For sensors 0x00 to 0x04, for config mennu 0x00 to 0x12.
-         // Normal telem page 0 = 0x55, 0x32, 0x38, 0x55, 0x64, 0x32, 0xD0, 0x07, 0x00, 0x55
-         //   Page 0 [12] = [21] = [15]
-         //   Page 0 [13] = RX_Voltage Cur*10 in V
-         //   Page 0 [14] = Temperature-20 in �C
-         //   Page 0 [15] = RX_RSSI CC2500 formated (a<128:a/2-71dBm, a>=128:(a-256)/2-71dBm)
-         //   Page 0 [16] = RX_LQI in %
-         //   Page 0 [17] = RX_Voltage Min*10 in V
-         //   Page 0 [18,19] = [19]<<8+[18]=max lost packet time in ms, max value seems 2s=0x7D0
-         //   Page 0 [20] = rx events
-         //
-         // Config menu consists of the different telem pages put all together
-         //   Page X [12] = seems like all the telem pages with the same value are going together to make the full config menu text. Seen so far 'a', 'b', 'c', 'd'
-         //   Page X [13..21] = 9 ascii chars to be displayed, char is highlighted when ascii|0x80
-         //   Screen display is 21 characters large which means that once the first 21 chars are filled go to the begining of the next line
-         //   Menu commands are sent through TX packets:
-         //     packet_p2M[28]= 0xXF=>no key press, 0xXD=>down, 0xXB=>up, 0xX9=>enter, 0xXE=>right, 0xX7=>left with X=0 or D
-         //     packet_p2M[29]= 0xX1/0xX9 with X=0 or X counting 0,1,1,2,2,..,9,9
-         // Reduce telemetry to 14 bytes
-         telem_save_data_buff[0]= telem_save_data_buff[HOTT_RX_PACKET_LEN];
-         telem_save_data_buff[1]= TX_LQI;
-         uint8_t hott_warnings = telem_save_data_buff[10];						// save warnings from hott devices
-         bool send_telem=true;
-         HOTT_sensor_seq++;											// Increment RX sequence counter
-         if(packet_p2M[29] & 1)
-          {
-           //Text mode
-           HOTT_sensor_seq %= 19;									// 19 pages in Text mode
-           HOTT_sensor_pages = 0;
-           HOTT_sensor_valid = false;
-           telem_save_data_buff[10] = 0x80;									// Marking telem Text mode
-           telem_save_data_buff[12] = 0;
-           for(uint8_t i=0; i<HOTT_SENSOR_TYPE; i++)
-            telem_save_data_buff[12] |= HOTT_sensor_ok[i]<<i;				// Send detected sensors
-          }
-         else
-          {
-           //Binary sensor
-           HOTT_sensor_seq %= 5;									// 5 pages in binary mode per sensor
-           if(state==0 && HOTT_sensor_ok[0]==false && HOTT_sensor_ok[1]==false && HOTT_sensor_ok[2]==false && HOTT_sensor_ok[3]==false && HOTT_sensor_ok[4]==false && HOTT_sensor_ok[5]==false)
-            HOTT_sensor_seq=0;									// No sensors always ask page 0
-           if(state)
-            state--;
-           if( telem_save_data_buff[11]==1 )									// Page 1
-            {
-             if( telem_save_data_buff[12] == (HOTT_sensor_cur+9)<<4 )
-              {
-               //Requested sensor is sending: 0x90/A0/B0/C0/D0/E0
-               HOTT_sensor_pages = 0;							// Sensor first page received
-               HOTT_sensor_valid = true;						// Data from the expected sensor is being received
-               HOTT_sensor_ok[(telem_save_data_buff[12]>>4)-9]=true;
-              }
-             else
-              {
-               HOTT_sensor_valid = false;
-               HOTT_sensor_pages = 0x1E;						// Switch to next sensor
-              }
-            }
-           if(telem_save_data_buff[11])
-            {
-             //Page != 0
-             if(HOTT_sensor_valid)								// Valid
-              {
-               telem_save_data_buff[10] = HOTT_sensor_cur+9;				// Mark telem with sensor ID
-               HOTT_sensor_pages |= 1<<telem_save_data_buff[11];			// Page received
-              }
-             else
-              send_telem=false;								// Do not send
-            }
-           else
-            telem_save_data_buff[10]=0;									// Mark telem with sensor 0=RX
-          }
-         debug("T%d=",send_telem);
-         for(uint8_t i=10; i < HOTT_RX_PACKET_LEN; i++)
-          {
-           telem_save_data_buff[i-8]=telem_save_data_buff[i];
-           debug(" %02X",telem_save_data_buff[i]);
-          }
-         telem_save_data_buff[14] = hott_warnings;								// restore saved warnings from hott devices
-         debugln("");
-         if(send_telem)
-          telemetry_link=2;
-         if((HOTT_sensor_pages&0x1E) == 0x1E)						// All 4 pages received from the sensor
-          {
-           //Next sensor
-           uint8_t loop=0;
-           do
-            {
-             HOTT_sensor_cur++;									// Switch to next sensor
-             HOTT_sensor_cur %= HOTT_SENSOR_TYPE;
-             loop++;
-            }
-           while(HOTT_sensor_ok[HOTT_sensor_cur]==false && loop<HOTT_SENSOR_TYPE+1 && state==0);
-           HOTT_sensor_valid=false;
-           HOTT_sensor_pages=0;
-           HOTT_sensor_seq=0;
-           debugln("Sensor:%02X",HOTT_sensor_cur+9);
-          }
-        }
-       pps_counter++;
-#endif
-*/
       }
     }
-/*
-#if defined(HOTT_FW_TELEMETRY) && !defined(FRSKY)
-   packet_count++;
-   if(packet_count>=100)
-    {
-     TX_LQI=pps_counter;
-     if(pps_counter==0)
-      {
-       // lost connection with RX, power cycle? research sensors again.
-       HOTT_sensor_cur=3;
-       HOTT_sensor_seq=0;
-       HOTT_sensor_valid=false;
-       for(uint8_t i=0; i<HOTT_SENSOR_TYPE; i++)
-        HOTT_sensor_ok[i]=false;	// no sensors detected
-       state=HOTT_SENSOR_SEARCH_PERIOD;
-      }
-     pps_counter=packet_count=0;
-    }
-#endif
-*/
    HOTT_SEND_SEQ_P2M=HOTT_DATA1;
    return 1000*2;
   }
@@ -1706,21 +1526,6 @@ static void HOTT_initialize(uint8_t bind)
  HOTT_GPS_STATE_P2M = HOTT_GPS_HOUR_MASK; // hour=31 invalid, position-valid=0
 #endif
 #endif
-
-/*
-#if defined(HOTT_FW_TELEMETRY) && !defined(FRSKY)
- HoTT_SerialRX_val=0;
- HoTT_SerialRX=false;
- HOTT_sensor_cur=3;
- HOTT_sensor_pages=0;
- HOTT_sensor_valid=false;
- HOTT_sensor_seq=0;
- for(uint8_t i=0; i<HOTT_SENSOR_TYPE; i++)
-  HOTT_sensor_ok[i]=false;	// no sensors detected
- packet_count=0;
- state=HOTT_SENSOR_SEARCH_PERIOD;
-#endif
-*/
  HOTT_SEND_SEQ_P2M = HOTT_START;
  PROTO_Start_Callback( HOTT_cb);
 }
