@@ -43,8 +43,8 @@ NOINLINE const void parseSerialTelemFakeByte(uint8_t data, uint8_t error)
 #if defined(CPUM2560)
 ISR(USART_RX_vect_N(TLM_USART0))
 {
-  uint8_t data = UDR_N(TLM_USART0);
   uint8_t error = UCSRA_N(TLM_USART0);
+  uint8_t data = UDR_N(TLM_USART0);
   // Filter FE0:Frame Error DOR0:Data OverRun UPE0:Parity Error
   error &= ((1 << FE_N(TLM_USART0)) | (1 << DOR_N(TLM_USART0)) | (1 << UPE_N(TLM_USART0)));
   parseSerialTelemFunction(data, error);
