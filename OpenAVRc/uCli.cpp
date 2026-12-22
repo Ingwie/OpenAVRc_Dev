@@ -68,7 +68,10 @@ DECL_FLASH_STR2(eep_MEDIA,   "eep");  // eep/fram -> rename it NVM for Non-Volat
 UCLI_DEF(help,  [cmd]);
 #if defined(SDCARD)
 UCLI_DEF(ls,    [directory]);
-UCLI_DEF(cp,    srcfile dstfile);
+UCLI_DEF(cp,    srcfile dstfile [bytes]);
+#if defined(XMODEM)
+UCLI_DEF(size,  [SD/file]);
+#endif
 UCLI_DEF(rmdir, directory);
 UCLI_DEF(rm,    file);
 UCLI_DEF(mv,    srcfile dstfile);
@@ -85,6 +88,9 @@ UCLI_DEF(reboot, );
 UCLI_CMD_TBL(uCliCmd) = { UCLI_CMD(help),
               CASE_SDCARD(UCLI_CMD(ls))
               CASE_SDCARD(UCLI_CMD(cp))
+#if defined(SDCARD) && defined(XMODEM)
+              UCLI_CMD(size),
+#endif
               CASE_SDCARD(UCLI_CMD(rmdir))
               CASE_SDCARD(UCLI_CMD(rm))
               CASE_SDCARD(UCLI_CMD(mv))
@@ -110,11 +116,61 @@ void uCli_process(void)
  char RxChar;
  int8_t isNotUcliPrompt;
 
+#if defined(BLUETOOTH) && defined(XMODEM) && !defined(SIMU)
+ // Context 3 fits the spare value of the existing two-bit field.
+ // Only PPMSIM Slave needs to resume trainer output on release.
+ const uint8_t desktopPuppy = 3;
+ static uint16_t lastDesktop;
+ if(uCli.Context == desktopPuppy &&
+    (uint16_t)(getTmr10ms() - lastDesktop) >= 6500U)
+  {
+   uCli.Idx = 0;
+   uCli.Context = CONTEXT_PUPPY;
+  }
+ if(uCli.Context == CONTEXT_PUPPY && !g_eeGeneral.BT.Master)
+  {
+   // Ignore trainer replies. Two consecutive RS bytes request the UART.
+   while(BT_RX_Fifo.available())
+    {
+     if(BT_RX_Fifo.pop() != 0x1e) { uCli.Idx = 0; continue; }
+     if(!uCli.Idx) { uCli.Idx = 1; continue; }
+     uCli.Idx = 0;
+     uCli.Context = desktopPuppy;
+     lastDesktop = getTmr10ms();
+     BT_Ser_Print((char)0x1e);
+     BT_Ser_SendTxBuffer();
+     break;
+    }
+  }
+ if(uCli.Context == CONTEXT_UCLI || uCli.Context == desktopPuppy)
+#else
  if(uCli.Context == CONTEXT_UCLI)
+#endif
   {
    while (BT_RX_Fifo.available())
     {
      RxChar = BT_RX_Fifo.pop();
+#if defined(BLUETOOTH) && defined(XMODEM) && !defined(SIMU)
+     // XMODEM owns RX synchronously and never passes binary data here.
+     if(uCli.Context == desktopPuppy) lastDesktop = getTmr10ms();
+     if(!g_eeGeneral.BT.Master && RxChar == 0x1d)
+      {
+       uCli.Idx = 0;
+       if(uCli.Context == desktopPuppy) { uCli.Context = CONTEXT_PUPPY; return; }
+       continue;
+      }
+     if(!g_eeGeneral.BT.Master && RxChar == 0x1e)
+      {
+       if(uCli.Idx == 1 && ReBuff.uCliCmdLine[0] == 0x1e)
+        {
+         uCli.Idx = 0;
+         BT_Ser_Print((char)0x1e);
+         BT_Ser_SendTxBuffer();
+        }
+       else { ReBuff.uCliCmdLine[0] = 0x1e; uCli.Idx = 1; }
+       continue;
+      }
+#endif
      switch(RxChar)
       {
       case '\r':
@@ -130,7 +186,10 @@ void uCli_process(void)
            uCliPrompt();BT_Ser_Println(PSTR("err: unknown cmd"));
           }
         }
-       else
+#if defined(BLUETOOTH) && defined(XMODEM) && !defined(SIMU)
+       if(uCli.Context == desktopPuppy) lastDesktop = getTmr10ms();
+#endif
+       if(!isNotUcliPrompt)
         {
          memclear(ReBuff.uCliCmdLine, DIM(ReBuff.uCliCmdLine)); // reset all
          BT_Ser_flushRX();
@@ -251,6 +310,33 @@ static int8_t uCli_Cmd_help(const char ** argv, uint8_t argc)
 }
 
 #if defined(SDCARD)
+#if defined(XMODEM)
+#if defined(__AVR__)
+__attribute__((optimize("Os"), noinline))
+#endif
+static int8_t uCli_Cmd_size(const char ** argv, uint8_t argc)
+{
+ if(argc == 1) { BT_Ser_Println(PSTR("SIZE1")); return 0; }
+ if(argc != 2 || memcmp_P(argv[1], SD_MEDIA, 3)) return -1;
+ closeLogIfActived();
+ uCli_Desktop_Screen();
+ int32_t bytes = XFileSize(argv[1]+2);
+ if(bytes < 0) { BT_Ser_Println(PSTR("SIZEERR")); return 0; }
+ char *digits = ReBuff.uCliCmdLine;
+ uint8_t i = 10;
+ digits[i] = 0;
+ do
+ {
+   digits[--i] = '0' + bytes % 10;
+   bytes /= 10;
+ } while(bytes);
+ BT_Ser_Print(PSTR("SIZE="));
+ BT_Ser_Print(&digits[i]);
+ BT_Ser_Println(PSTR("!")); // reject incomplete replies
+ return 0;
+}
+#endif
+
 static int8_t uCli_Cmd_ls(const char ** argv, uint8_t argc)
 {
  // we must close the logs as we reuse the same SDfile structure
@@ -294,11 +380,30 @@ cp xmdm SD/titi.cfg        -> X-Modem in Receive mode
 cp SD/toto.txt SD/titi.cfg -> after copy both files are available in the SD
 cp xmdm xmdm               -> not allowed!
 */
+#if defined(__AVR__)
+__attribute__((optimize("Os"), noinline))
+#endif
 static int8_t uCli_Cmd_cp(const char ** argv, uint8_t argc)
 {
   FileMediaSt_t FileMedia;
   const char   *FileName = NULL;
 
+#if defined(XMODEM)
+  int32_t expected = -1;
+  if(argc == 4 && !strcmp_P(argv[1], xmdm_MEDIA))
+  {
+    expected = 0;
+    const char *p = argv[3];
+    if(!*p) return -1;
+    while(*p)
+    {
+      uint8_t digit = *p++ - '0';
+      if(digit > 9 || expected > 214748364L || (expected == 214748364L && digit > 7)) return -1;
+      expected = expected * 10 + digit;
+    }
+  }
+  else
+#endif
   if(argc != 3) return(-1);
   FileMedia.Src = FILE_MEDIA_UNKNOWN;
   FileMedia.Dst = FILE_MEDIA_UNKNOWN;
@@ -346,7 +451,7 @@ static int8_t uCli_Cmd_cp(const char ** argv, uint8_t argc)
     if(FileMedia.Src == FILE_MEDIA_XMODEM)
     {
       /* OpenAVRc X-Modem in Receive mode (Source is outside, Destination is SD)*/
-      BT_Ser_Println(XReceive(FileName)); // display return value in the console
+      BT_Ser_Println(XReceiveSized(FileName, expected)); // display return value in the console
     }
     else
     {
@@ -402,10 +507,10 @@ static int8_t uCli_Cmd_ram(const char ** argv, uint8_t argc)
 {
   argv = argv;
   argc = argc;
-  char buf[4];
+  char buf[5] = {0}; // 4 digits and the terminating NUL
   uint16_t ram = stackAvailable();
 
-  for(uint8_t i = sizeof(buf); (i);)
+  for(uint8_t i = sizeof(buf) - 1; (i);)
   {
    buf[--i] = (ram % 10) + '0';
    ram /= 10;
@@ -493,4 +598,9 @@ void uCli_Desktop_Screen()
  lcdClear();
  lcd_imgfar(32, 0, (pgm_get_far_address(zz_desktop)), 0, 0);
  lcdRefresh();
+#if defined(SDCARD) && !defined(SIMU)
+ // The LCD shares its buffer with the raw SD cache. Force the next SD read
+ // to fetch its sector from the card, not from the newly drawn image.
+ sd_raw_invalidate_cache();
+#endif
 }

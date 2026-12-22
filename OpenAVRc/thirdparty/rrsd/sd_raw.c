@@ -219,6 +219,17 @@ uint8_t rcvr_spi ()
   #endif
 #endif
 
+/* OpenAVRc reuses displayBuf as the SD sector cache. Once the LCD has
+ * overwritten this RAM, the cached address must no longer be trusted.
+ * This is safe with the OpenAVRc write-through configuration.
+ */
+void sd_raw_invalidate_cache(void)
+{
+#if !SD_RAW_SAVE_RAM && !SD_RAW_WRITE_BUFFERING
+  raw_block_address = (offset_t) -1;
+#endif
+}
+
 /* card type state */
 static uint8_t sd_raw_card_type;
 
