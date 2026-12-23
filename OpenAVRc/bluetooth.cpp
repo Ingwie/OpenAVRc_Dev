@@ -32,6 +32,9 @@
 
 #include "OpenAVRc.h"
 
+// HC-05 V3: KEY must be high before power-up. Disable for legacy modules.
+#define HC05_FULL_AT_MODE 1
+
 #define BT_SEND_AT_SEQ(AtCmdInit)  btSendAtSeq((const AtCmdSt_t*)&AtCmdInit, TBL_ITEM_NB(AtCmdInit))
 
 enum {BT_REBOOT_DATA_MODE = 0, BT_REBOOT_AT_MODE};
@@ -165,8 +168,53 @@ DECL_FLASH_TBL(AtCmdMasterInit, AtCmdSt_t) = {
  * \param  Void (Use BT_Serial).
  * \return Void.
  */
+#if HC05_FULL_AT_MODE && !defined(SIMU)
+static bool hc05AtMode = false;
+
+static void hc05Start(bool atMode)
+{
+  uint16_t StartDurationMs;
+  BT_KEY_OFF();
+  BT_POWER_OFF();
+  YIELD_TO_TASK_FOR_MS(PRIO_TASK_LIST(), StartDurationMs, 1000);
+  BT_Ser_Init(atMode ? 2 : 0);
+  if (atMode) BT_KEY_ON();
+  YIELD_TO_TASK_FOR_MS(PRIO_TASK_LIST(), StartDurationMs, 100);
+  BT_POWER_ON();
+  YIELD_TO_TASK_FOR_MS(PRIO_TASK_LIST(), StartDurationMs, 1500);
+  BT_Ser_flushRX();
+  hc05AtMode = atMode;
+}
+#endif
+
 void bluetooth_init()
 {
+#if HC05_FULL_AT_MODE && !defined(SIMU)
+  if (!g_eeGeneral.BT.Power)
+  {
+    BT_KEY_OFF();
+    BT_POWER_OFF();
+    hc05AtMode = false;
+    return;
+  }
+  char RespBuf[10];
+  BT_Wait_Screen();
+  hc05Start(true);
+  BT_Ser_Println(Str_ATPref);
+  if (waitForResp(RespBuf, sizeof(RespBuf), Str_OK_CRLF, BT_SET_TIMEOUT_MS*4) >= 0)
+  {
+    BT_Ser_Println(PSTR("AT+UART=115200,0,0"));
+    if (waitForResp(RespBuf, sizeof(RespBuf), Str_OK_CRLF, BT_SET_TIMEOUT_MS*4) >= 0)
+    {
+      BT_SEND_AT_SEQ(AtCmdBtInit);
+      if (g_eeGeneral.BT.Master)
+        BT_SEND_AT_SEQ(AtCmdMasterInit);
+      else
+        BT_SEND_AT_SEQ(AtCmdSlaveInit);
+    }
+  }
+  hc05Start(false);
+#else
  uint8_t  Idx;
  char     RespBuf[10];
 
@@ -221,10 +269,17 @@ void bluetooth_init()
     }
   }
   bluetooth_AtCmdMode(OFF);
+#endif
 }
 
 void bluetooth_AtCmdMode(uint8_t On)
 {
+#if HC05_FULL_AT_MODE && !defined(SIMU)
+  if (!g_eeGeneral.BT.Power || !BT_POWER_IS_ON())
+    return;
+  if (hc05AtMode != (On != 0))
+    hc05Start(On != 0);
+#else
   uint16_t StartDurationMs;
 
   if(On)
@@ -236,6 +291,7 @@ void bluetooth_AtCmdMode(uint8_t On)
   {
     BT_KEY_OFF();
   }
+#endif
 }
 
 /**
@@ -466,6 +522,9 @@ int8_t bluetooth_linkToRemote(uint8_t *RemoteMacBin, uint16_t TimeoutMs)
  */
 void rebootBT()
 {
+#if HC05_FULL_AT_MODE && !defined(SIMU)
+  hc05Start(true);
+#else
   uint16_t StartDurationMs;
 
   bluetooth_AtCmdMode(BT_REBOOT_DATA_MODE); // Set KEY pin to 0
@@ -475,6 +534,7 @@ void rebootBT()
   YIELD_TO_TASK_FOR_MS(PRIO_TASK_LIST(), StartDurationMs, BT_WAKE_UP_MS);
    // Switch to AT Mode
   bluetooth_AtCmdMode(ON);
+#endif
 }
 
 static uint8_t buildMacBin(char *MacStr, uint8_t *MacBin)
