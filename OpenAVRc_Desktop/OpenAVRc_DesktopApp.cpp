@@ -33,6 +33,8 @@
 
 #include "OpenAVRc_DesktopApp.h"
 #include <wx/splash.h>
+#include <wx/stdpaths.h>
+#include <wx/filename.h>
 
 //(*AppHeaders
 #include "OpenAVRc_DesktopMain.h"
@@ -54,9 +56,14 @@ bool OpenAVRc_DesktopApp::OnInit()
   // Translations ... the "OpenAVRc_Desktop/locales" folder is searched for the
   // detected system locale. e.g. "OpenAVRc_Desktop/locales/cs_CZ/OpenAVRc_Desktop.mo"
 
-  wxFileTranslationsLoader::AddCatalogLookupPathPrefix("OpenAVRc_Desktop/locales");
-  myLocale.AddCatalog("OpenAVRc_Desktop", wxLANGUAGE_FRENCH, "charset=UTF-8");
-  if (! myLocale.Init(wxLocale::GetSystemLanguage(), wxLOCALE_LOAD_DEFAULT))
+  if (myLocale.Init(wxLocale::GetSystemLanguage(), wxLOCALE_LOAD_DEFAULT))
+  {
+    wxFileName exe(wxStandardPaths::Get().GetExecutablePath());
+    wxFileTranslationsLoader::AddCatalogLookupPathPrefix("OpenAVRc_Desktop/locales");
+    wxFileTranslationsLoader::AddCatalogLookupPathPrefix(exe.GetPathWithSep() + "OpenAVRc_Desktop/locales");
+    myLocale.AddCatalog("OpenAVRc_Desktop", wxLANGUAGE_FRENCH);
+  }
+  else
   {
     wxLogError("The specified locale is not supported");
   }

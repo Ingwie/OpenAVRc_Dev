@@ -162,6 +162,7 @@ typedef uint8_t (*sd_raw_read_interval_handler_t)(uint8_t* buffer, offset_t offs
 typedef uintptr_t (*sd_raw_write_interval_handler_t)(uint8_t* buffer, offset_t offset, void* p);
 
 uint8_t sd_raw_init();
+void sd_raw_invalidate_cache(void); // LCD overwrote the shared sector buffer
 
 uint8_t sd_raw_read(offset_t offset, uint8_t* buffer, uintptr_t length);
 uint8_t sd_raw_read_interval(offset_t offset, uint8_t* buffer, uintptr_t interval, uintptr_t length, sd_raw_read_interval_handler_t callback, void* p);

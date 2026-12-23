@@ -3428,3 +3428,91 @@ msgstr "Editor"
 
 #~ msgid "YES"
 #~ msgstr "YES"
+
+#: BluetoothFrame.cpp:259 BluetoothFrame.cpp:334 BluetoothFrame.cpp:459
+#: BluetoothFrame.cpp:677 BluetoothFrame.cpp:825
+msgid "BLE hors ligne"
+msgstr "BLE offline"
+
+#: BluetoothFrame.cpp:261
+msgid "Aucun service BLE UART trouvé. Vérifier le C3 et la radio."
+msgstr "No BLE UART service found. Check the C3 and the radio."
+
+#: BluetoothFrame.cpp:262
+msgid "Connexion BLE impossible. Voir %TEMP%\\OpenAVRc_BLE.log"
+msgstr "BLE connection failed. See %TEMP%\\OpenAVRc_BLE.log"
+
+#: BluetoothFrame.cpp:263 BLESelectDialog.cpp:23 BLEScanDialog.cpp:23
+msgid "Bluetooth LE"
+msgstr "Bluetooth LE"
+
+#: BluetoothFrame.cpp:282
+#, c-format
+msgid "Erreur du port COM (%d)."
+msgstr "COM port error (%d)."
+
+#: BluetoothFrame.cpp:335
+msgid "BLE - voir %TEMP%\\OpenAVRc_BLE.log"
+msgstr "BLE - see %TEMP%\\OpenAVRc_BLE.log"
+
+#: BluetoothFrame.cpp:460
+msgid ""
+"Aucune réponse RAM valide. Vérifier le mode Desktop du C3 et quitter le menu"
+" BT de la radio."
+msgstr ""
+"No valid RAM response. Check Desktop mode on the C3 and exit the Bluetooth "
+"menu on the radio."
+
+#: BluetoothFrame.cpp:642
+msgid "Taille locale invalide ou supérieure à 2 Gio - 1"
+msgstr "Invalid local file size or size exceeds 2 GiB minus 1 byte."
+
+#: BluetoothFrame.cpp:647
+msgid "Pas de réponse valide à la commande size"
+msgstr "No valid response to the size command."
+
+#: BluetoothFrame.cpp:649 BluetoothFrame.cpp:771
+msgid "Commande cp trop longue"
+msgstr "The cp command is too long."
+
+#: BluetoothFrame.cpp:655
+msgid "Le fichier existe déjà sur la carte SD"
+msgstr "The file already exists on the SD card."
+
+#: BluetoothFrame.cpp:680
+#, c-format
+msgid "Transfert BLE interrompu (XMODEM %d). Reconnecter la radio."
+msgstr "BLE transfer interrupted (XMODEM %d). Reconnect the radio."
+
+#: BluetoothFrame.cpp:778
+msgid "Taille du fichier SD indisponible"
+msgstr "Cannot determine the size of the file on the SD card."
+
+#: BluetoothFrame.cpp:797
+msgid "Le fichier existe déjà sur le PC."
+msgstr "The file already exists on the PC."
+
+#: BluetoothFrame.cpp:828
+#, c-format
+msgid "SD vers PC interrompu (XMODEM %d). Voir OpenAVRc_BLE.log."
+msgstr "SD to PC transfer interrupted (XMODEM %d). See OpenAVRc_BLE.log."
+
+#: BLESelectDialog.cpp:25
+msgid "Choisir la radio OpenAVRc"
+msgstr "Select an OpenAVRc radio"
+
+#: BLESelectDialog.cpp:27
+msgid "OK"
+msgstr "OK"
+
+#: BLEScanDialog.cpp:25
+msgid "Recherche des radios BLE..."
+msgstr "Searching for BLE radios..."
+
+#: BLEScanDialog.cpp:48
+msgid "Connexion au service UART..."
+msgstr "Connecting to the UART service..."
+
+#: BLEScanDialog.cpp:73
+msgid "Annulation..."
+msgstr "Cancelling..."
