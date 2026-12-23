@@ -185,6 +185,8 @@ typedef struct
   *
 **/
 int8_t XReceive(const char *szFilename);
+int8_t XReceiveSized(const char *szFilename, int32_t expected);
+int32_t XFileSize(const char *szFilename);
 
 
 /** \ingroup xmodem_api
