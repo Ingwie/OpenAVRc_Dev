@@ -389,6 +389,7 @@ CompilerOptionsFrame::CompilerOptionsFrame(wxWindow* parent,wxWindowID id,const 
   StaticText30 = new wxStaticText(Panel3, ID_STATICTEXT30, _("BLUETOOTH"), wxPoint(312,230), wxDefaultSize, 0, _T("ID_STATICTEXT30"));
   CheckBoxTELEM_OUT = new wxCheckBox(Panel3, ID_CHECKBOX48, _("TELEM_OUT"), wxPoint(312,256), wxSize(136,24), 0, wxDefaultValidator, _T("ID_CHECKBOX48"));
   CheckBoxTELEM_OUT->SetValue(false);
+  CheckBoxTELEM_OUT->SetToolTip(_("Sortie Télémétrie vers Application Telemetry Viewer"));
   ChoicePCM_PROTOCOL = new wxChoice(Panel3, ID_PROTOPCMCHOICE, wxPoint(24,80), wxSize(112,23), 0, 0, 0, wxDefaultValidator, _T("ID_PROTOPCMCHOICE"));
   ChoiceSERIAL_PROTOCOL = new wxChoice(Panel3, ID_PROTOSERIALCHOICE, wxPoint(24,120), wxSize(112,23), 0, 0, 0, wxDefaultValidator, _T("ID_PROTOSERIALCHOICE"));
   StaticText200 = new wxStaticText(Panel3, ID_STATICTEXT200, _("Protocole Pcm"), wxPoint(24,64), wxDefaultSize, 0, _T("ID_STATICTEXT200"));
