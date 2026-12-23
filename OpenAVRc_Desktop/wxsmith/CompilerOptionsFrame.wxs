@@ -523,6 +523,7 @@
 						</object>
 						<object class="wxCheckBox" name="ID_CHECKBOX48" variable="CheckBoxTELEM_OUT" member="yes">
 							<label>TELEM_OUT</label>
+							<tooltip>Sortie Télémétrie vers Application Telemetry Viewer</tooltip>
 							<pos>312,256</pos>
 							<size>136,24</size>
 							<handler function="OnCheckBoxTELEM_OUTClick" entry="EVT_CHECKBOX" />
