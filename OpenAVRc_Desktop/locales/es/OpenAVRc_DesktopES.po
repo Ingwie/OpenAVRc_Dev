@@ -11,7 +11,7 @@ msgstr ""
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=ISO-8859-1\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Language: es\n"
 "X-Generator: Poedit 2.3\n"
@@ -2109,9 +2109,9 @@ msgstr "4"
 
 #: A:\cb\OpenAVRc_Desktop\CompilerOptionsFrame.cpp:724
 msgid ""
-": Il y a au moins ce nom avec des caractčres spéciaux non autorisés.\n"
+": Il y a au moins ce nom avec des caractères spéciaux non autorisés.\n"
 "Veuillez le changer.\n"
-"Caractčres spéciaux autorisés : _-+:*=?"
+"Caractères spéciaux autorisés : _-+:*=?"
 msgstr ""
 ": Hay al menos un nombre con caracteres especiales no válidos\n"
 "Cambialo, por favor\n"
@@ -2171,7 +2171,7 @@ msgid "Aide"
 msgstr "Ayuda"
 
 #: A:\cb\OpenAVRc_Desktop\CompilerOptionsFrame.cpp:358
-msgid "Ajoute du code pour prčvoir débordement aritmethique"
+msgid "Ajoute du code pour prèvoir débordement aritmethique"
 msgstr "Agrega código para prever el desbordamiento aritmético,"
 
 #: A:\cb\OpenAVRc_Desktop\CompilerOptionsFrame.cpp:363
@@ -2221,7 +2221,7 @@ msgid "Autres options"
 msgstr "Otras opciones"
 
 #: A:\cb\OpenAVRc_Desktop\CompilerOptionsFrame.cpp:315
-msgid "Autres paramčtres"
+msgid "Autres paramètres"
 msgstr "Otros ajustes"
 
 #: A:\cb\OpenAVRc_Desktop\OpenAVRc_DesktopMain.cpp:968
@@ -2229,7 +2229,7 @@ msgid ""
 "Avez vous une carte SD de sauvegarde ? \n"
 " Insérez la avant de cliquer sur OUI"
 msgstr ""
-"żTienes tarjeta SD de backup? \n"
+"¿Tienes tarjeta SD de backup? \n"
 " Insértala y pulsa SÍ"
 
 #: A:\cb\OpenAVRc_Desktop\CompilerOptionsFrame.cpp:299
@@ -2264,7 +2264,7 @@ msgid "Carte SD"
 msgstr "Tarjeta SD"
 
 #: A:\cb\OpenAVRc_Desktop\CompilerOptionsFrame.cpp:369
-msgid "Change les trim de la main droite ŕ la main gauche, et vice-versa"
+msgid "Change les trim de la main droite à la main gauche, et vice-versa"
 msgstr "Cambia los trim de la mano derecha a la izquierda y viceversa"
 
 #: A:\cb\OpenAVRc_Desktop\OpenAVRc_DesktopMain.cpp:778
@@ -2272,7 +2272,7 @@ msgid "Charger la configuration "
 msgstr "Cambiar la configuración"
 
 #: A:\cb\OpenAVRc_Desktop\OpenAVRc_DesktopMain.cpp:449
-msgid "Choisir le fichier (.bin) pour transferer les modęles ŕ la radio."
+msgid "Choisir le fichier (.bin) pour transferer les modêles à la radio."
 msgstr "Seleccione el archivo (.bin) para transferir los modelos a la radio la radio."
 
 #: A:\cb\OpenAVRc_Desktop\OpenAVRc_DesktopMain.cpp:440
@@ -2280,11 +2280,11 @@ msgid "Choisir le fichier pour importer le Firmware des la radio."
 msgstr "Seleccione el archivo para importar el firmware desde la radio."
 
 #: A:\cb\OpenAVRc_Desktop\OpenAVRc_DesktopMain.cpp:431
-msgid "Choisir le fichier pour importer les modčles des la radio."
+msgid "Choisir le fichier pour importer les modèles des la radio."
 msgstr "Seleccione el archivo para importar los modelos desde la radio."
 
 #: A:\cb\OpenAVRc_Desktop\OpenAVRc_DesktopMain.cpp:458
-msgid "Choisir le fichier pour transferer le Firmware ŕ la radio."
+msgid "Choisir le fichier pour transferer le Firmware à la radio."
 msgstr "Seleccione el archivo de firmware para transferir a la radio."
 
 #: A:\cb\OpenAVRc_Desktop\OpenAVRc_DesktopMain.cpp:973
@@ -2297,7 +2297,7 @@ msgid "Choisissez la langue des mensages vocales"
 msgstr "Elegir el idioma para mensajes de voz"
 
 #: A:\cb\OpenAVRc_Desktop\Voice_choice.cpp:56
-msgid "Choisissez votre moteur de synthčse vocale"
+msgid "Choisissez votre moteur de synthèse vocale"
 msgstr "Elegir el motor de síntesis de voz"
 
 #: A:\cb\OpenAVRc_Desktop\CommunicationsFrame.cpp:78
@@ -2343,7 +2343,7 @@ msgid "DSM2 SERIAL"
 msgstr "DSM2 SERIAL"
 
 #: A:\cb\OpenAVRc_Desktop\OpenAVRc_DesktopMain.cpp:808
-msgid "Defaut ne peut ętre effacé"
+msgid "Defaut ne peut être effacé"
 msgstr "\"Por defecto\" no se puede eliminar"
 
 #: A:\cb\OpenAVRc_Desktop\CommunicationsFrame.cpp:100
@@ -2408,7 +2408,7 @@ msgid "Emplacement d'AVRDUDE"
 msgstr "Localización de AVRDUDE"
 
 #: A:\cb\OpenAVRc_Desktop\CompilerOptionsFrame.cpp:318
-msgid "Empčche la synthčse vocale de dire \"et\". Exemple : entre minutes \"et\" seconde"
+msgid "Empèche la synthèse vocale de dire \"et\". Exemple : entre minutes \"et\" seconde"
 msgstr "Elimina el \"y \" entre mensaje. Ejemplo: 1 minuto (y)dos segundos"
 
 #: A:\cb\OpenAVRc_Desktop\CompilerOptionsFrame.cpp:431
@@ -2618,7 +2618,7 @@ msgid "Lire le firmware de la radio"
 msgstr "Leer el firmware de la radio"
 
 #: A:\cb\OpenAVRc_Desktop\OpenAVRc_DesktopMain.cpp:288
-msgid "Lire les réglages et le modčles de la radio (eeprom)"
+msgid "Lire les réglages et le modèles de la radio (eeprom)"
 msgstr "Leer la configuración y los modelos de la radio (EEPROM)"
 
 #: A:\cb\OpenAVRc_Desktop\OpenAVRc_DesktopMain.cpp:313
@@ -2651,7 +2651,7 @@ msgid "Mauvais type de radio selectionné"
 msgstr "Tipo de radio seleccionado erróneo"
 
 #: A:\cb\OpenAVRc_Desktop\OpenAVRc_DesktopMain.cpp:388
-msgid "Merci de vérifier les paramčtres"
+msgid "Merci de vérifier les paramètres"
 msgstr "Verifica los parámetros"
 
 #: A:\cb\OpenAVRc_Desktop\CompilerOptionsFrame.cpp:278
@@ -2759,11 +2759,11 @@ msgid "Option horloge temps réel"
 msgstr "opción RTC"
 
 #: A:\cb\OpenAVRc_Desktop\CompilerOptionsFrame.cpp:214
-msgid "Option hélicoptčre"
+msgid "Option hélicoptère"
 msgstr "Opción helicóptero"
 
 #: A:\cb\OpenAVRc_Desktop\CompilerOptionsFrame.cpp:217
-msgid "Option modčles pré programmés"
+msgid "Option modèles pré programmés"
 msgstr "Modelos pre programados"
 
 #: A:\cb\OpenAVRc_Desktop\CompilerOptionsFrame.cpp:281
@@ -2854,11 +2854,11 @@ msgid "Par défaut"
 msgstr "Por defecto"
 
 #: A:\cb\OpenAVRc_Desktop\OpenAVRc_DesktopMain.cpp:285
-msgid "Paramčtres"
+msgid "Paramètres"
 msgstr "Parámetros"
 
 #: A:\cb\OpenAVRc_Desktop\CommunicationsFrame.cpp:81
-msgid "Paramčtres de communication avec la radio"
+msgid "Paramètres de communication avec la radio"
 msgstr "Parámetros de comunicación con la radio"
 
 #: A:\cb\OpenAVRc_Desktop\CompilerOptionsFrame.cpp:449
@@ -2922,7 +2922,7 @@ msgid "Protocole DSM via la sortie ppm"
 msgstr "Protocolo DSM a través de la salida ppm"
 
 #: A:\cb\OpenAVRc_Desktop\CompilerOptionsFrame.cpp:323
-msgid "Protocole PPM 8 ŕ 16 voies"
+msgid "Protocole PPM 8 à 16 voies"
 msgstr "Protocolo PPM de 8 a 16 vías"
 
 #: A:\cb\OpenAVRc_Desktop\CompilerOptionsFrame.cpp:327
@@ -2970,7 +2970,7 @@ msgid "RUD"
 msgstr "RUD"
 
 #: A:\cb\OpenAVRc_Desktop\CompilerOptionsFrame.cpp:389
-msgid "Raccourcis avec deux touches pour passer une valeur ŕ min/max/0"
+msgid "Raccourcis avec deux touches pour passer une valeur à min/max/0"
 msgstr "Teclas dobles para cambiar valores de min / max / 0"
 
 #: A:\cb\OpenAVRc_Desktop\OpenAVRc_DesktopMain.cpp:244
@@ -3088,14 +3088,14 @@ msgstr "Simetriza valores mostrados"
 
 #: A:\cb\OpenAVRc_Desktop\Voice_choice.cpp:52
 #: A:\cb\OpenAVRc_Desktop\OpenAVRc_DesktopMain.cpp:282
-msgid "Synthčse vocale"
+msgid "Synthèse vocale"
 msgstr "Síntesis vocal"
 
 #: A:\cb\OpenAVRc_Desktop\OpenAVRc_DesktopMain.cpp:472
 #: A:\cb\OpenAVRc_Desktop\OpenAVRc_DesktopMain.cpp:487
 #: A:\cb\OpenAVRc_Desktop\OpenAVRc_DesktopMain.cpp:508
-msgid "Sűr? Vous voulez continuer?"
-msgstr "żSeguro? Quieres continuar?"
+msgid "Sûr? Vous voulez continuer?"
+msgstr "¿Seguro? Quieres continuar?"
 
 #: A:\cb\OpenAVRc_Desktop\CompilerOptionsFrame.cpp:339
 msgid "TELEMETREZ"
@@ -3244,7 +3244,7 @@ msgid "Écrire les fusibles"
 msgstr "Escribir los fusibles"
 
 #: A:\cb\OpenAVRc_Desktop\OpenAVRc_DesktopMain.cpp:295
-msgid "Écrire les réglages et les modčles dans la radio (eeprom)"
+msgid "Écrire les réglages et les modèles dans la radio (eeprom)"
 msgstr "Escribir valores y modelos en la radio (EEPROM)"
 
 #: A:\cb\OpenAVRc_Desktop\OpenAVRc_DesktopMain.cpp:265
@@ -3266,3 +3266,140 @@ msgstr "Editor"
 
 #~ msgid "non défini"
 #~ msgstr "non défini"
+
+#: BluetoothFrame.cpp:115
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: BluetoothFrame.cpp:118
+msgid "Communication"
+msgstr "Comunicación"
+
+#: BluetoothFrame.cpp:121
+msgid "Port :"
+msgstr "Puerto:"
+
+#: BluetoothFrame.cpp:122
+msgid "Mémoire libre :"
+msgstr "Mem. libre:"
+
+#: BluetoothFrame.cpp:123
+msgid "------"
+msgstr "------"
+
+#: BluetoothFrame.cpp:126
+msgid "Redémarrer"
+msgstr "Reiniciar"
+
+#: BluetoothFrame.cpp:127
+msgid "Local"
+msgstr "Local"
+
+#: BluetoothFrame.cpp:132
+msgid "Rafraichir"
+msgstr "Actualizar"
+
+#: BluetoothFrame.cpp:259 BluetoothFrame.cpp:334 BluetoothFrame.cpp:459
+#: BluetoothFrame.cpp:677 BluetoothFrame.cpp:825
+msgid "BLE hors ligne"
+msgstr "BLE sin conexión"
+
+#: BluetoothFrame.cpp:261
+msgid "Aucun service BLE UART trouvé. Vérifier le C3 et la radio."
+msgstr ""
+"No se ha encontrado el servicio UART BLE. Comprueba el C3 y la emisora."
+
+#: BluetoothFrame.cpp:262
+msgid "Connexion BLE impossible. Voir %TEMP%\\OpenAVRc_BLE.log"
+msgstr "No se pudo conectar por BLE. Consulta %TEMP%\\OpenAVRc_BLE.log"
+
+#: BluetoothFrame.cpp:263 BLESelectDialog.cpp:23 BLEScanDialog.cpp:23
+msgid "Bluetooth LE"
+msgstr "Bluetooth LE"
+
+#: BluetoothFrame.cpp:282
+#, c-format
+msgid "Erreur du port COM (%d)."
+msgstr "Error del puerto COM (%d)."
+
+#: BluetoothFrame.cpp:335
+msgid "BLE - voir %TEMP%\\OpenAVRc_BLE.log"
+msgstr "BLE - consulta %TEMP%\\OpenAVRc_BLE.log"
+
+#: BluetoothFrame.cpp:460
+msgid ""
+"Aucune réponse RAM valide. Vérifier le mode Desktop du C3 et quitter le menu"
+" BT de la radio."
+msgstr ""
+"La respuesta de RAM no es válida. Comprueba el modo Desktop del C3 y sal del"
+" menú Bluetooth de la emisora."
+
+#: BluetoothFrame.cpp:642
+msgid "Taille locale invalide ou supérieure à 2 Gio - 1"
+msgstr ""
+"El tamaño del archivo local no es válido o supera los 2 GiB menos 1 byte."
+
+#: BluetoothFrame.cpp:647
+msgid "Pas de réponse valide à la commande size"
+msgstr "No se recibió una respuesta válida al comando size."
+
+#: BluetoothFrame.cpp:649 BluetoothFrame.cpp:771
+msgid "Commande cp trop longue"
+msgstr "El comando cp es demasiado largo."
+
+#: BluetoothFrame.cpp:655
+msgid "Le fichier existe déjà sur la carte SD"
+msgstr "El archivo ya existe en la tarjeta SD."
+
+#: BluetoothFrame.cpp:669
+msgid "Le fichier existe déjà"
+msgstr "El archivo ya existe."
+
+#: BluetoothFrame.cpp:680
+#, c-format
+msgid "Transfert BLE interrompu (XMODEM %d). Reconnecter la radio."
+msgstr ""
+"Transferencia BLE interrumpida (XMODEM %d). Vuelve a conectar la emisora."
+
+#: BluetoothFrame.cpp:778
+msgid "Taille du fichier SD indisponible"
+msgstr "No se pudo obtener el tamaño del archivo de la tarjeta SD."
+
+#: BluetoothFrame.cpp:797
+msgid "Le fichier existe déjà sur le PC."
+msgstr "El archivo ya existe en el PC."
+
+#: BluetoothFrame.cpp:828
+#, c-format
+msgid "SD vers PC interrompu (XMODEM %d). Voir OpenAVRc_BLE.log."
+msgstr ""
+"Transferencia de la tarjeta SD al PC interrumpida (XMODEM %d). Consulta "
+"OpenAVRc_BLE.log."
+
+#: BluetoothFrame.cpp:897
+msgid "Supprimer"
+msgstr "Eliminar"
+
+#: BluetoothFrame.cpp:900
+msgid "Créer un répertoire"
+msgstr "Crear una carpeta"
+
+#: BLESelectDialog.cpp:25
+msgid "Choisir la radio OpenAVRc"
+msgstr "Selecciona la emisora OpenAVRc"
+
+#: BLESelectDialog.cpp:27
+msgid "OK"
+msgstr "Aceptar"
+
+#: BLEScanDialog.cpp:25
+msgid "Recherche des radios BLE..."
+msgstr "Buscando emisoras BLE..."
+
+#: BLEScanDialog.cpp:48
+msgid "Connexion au service UART..."
+msgstr "Conectando al servicio UART..."
+
+#: BLEScanDialog.cpp:73
+msgid "Annulation..."
+msgstr "Cancelando..."
