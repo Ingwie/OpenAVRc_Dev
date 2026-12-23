@@ -747,3 +747,118 @@ msgstr "Nový soubor firmware je umístěn v adresáři :"
 
 msgid "Génération en cours, attendez SVP......"
 msgstr "Probíhá generování audio souborů (.wav), počkejte prosím ..."
+
+#: BluetoothFrame.cpp:115
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: BluetoothFrame.cpp:121
+msgid "Port :"
+msgstr "Port:"
+
+#: BluetoothFrame.cpp:123
+msgid "------"
+msgstr "------"
+
+#: BluetoothFrame.cpp:259 BluetoothFrame.cpp:334 BluetoothFrame.cpp:459
+#: BluetoothFrame.cpp:677 BluetoothFrame.cpp:825
+msgid "BLE hors ligne"
+msgstr "BLE odpojeno"
+
+#: BluetoothFrame.cpp:261
+msgid "Aucun service BLE UART trouvé. Vérifier le C3 et la radio."
+msgstr "Služba BLE UART nebyla nalezena. Zkontrolujte C3 a vysílač."
+
+#: BluetoothFrame.cpp:262
+msgid "Connexion BLE impossible. Voir %TEMP%\\OpenAVRc_BLE.log"
+msgstr "Připojení BLE se nezdařilo. Viz %TEMP%\\OpenAVRc_BLE.log"
+
+#: BluetoothFrame.cpp:263 BLESelectDialog.cpp:23 BLEScanDialog.cpp:23
+msgid "Bluetooth LE"
+msgstr "Bluetooth LE"
+
+#: BluetoothFrame.cpp:282
+#, c-format
+msgid "Erreur du port COM (%d)."
+msgstr "Chyba portu COM (%d)."
+
+#: BluetoothFrame.cpp:335
+msgid "BLE - voir %TEMP%\\OpenAVRc_BLE.log"
+msgstr "BLE - viz %TEMP%\\OpenAVRc_BLE.log"
+
+#: BluetoothFrame.cpp:460
+msgid ""
+"Aucune réponse RAM valide. Vérifier le mode Desktop du C3 et quitter le menu"
+" BT de la radio."
+msgstr ""
+"Neplatná odpověď na dotaz na RAM. Zkontrolujte režim Desktop na C3 a opusťte"
+" nabídku Bluetooth na vysílači."
+
+#: BluetoothFrame.cpp:642
+msgid "Taille locale invalide ou supérieure à 2 Gio - 1"
+msgstr ""
+"Neplatná velikost místního souboru nebo překročen limit 2 GiB minus 1 bajt."
+
+#: BluetoothFrame.cpp:647
+msgid "Pas de réponse valide à la commande size"
+msgstr "Neplatná nebo chybějící odpověď na příkaz size."
+
+#: BluetoothFrame.cpp:649 BluetoothFrame.cpp:771
+msgid "Commande cp trop longue"
+msgstr "Příkaz cp je příliš dlouhý."
+
+#: BluetoothFrame.cpp:655
+msgid "Le fichier existe déjà sur la carte SD"
+msgstr "Soubor již na kartě SD existuje."
+
+#: BluetoothFrame.cpp:669
+msgid "Le fichier existe déjà"
+msgstr "Soubor již existuje."
+
+#: BluetoothFrame.cpp:680
+#, c-format
+msgid "Transfert BLE interrompu (XMODEM %d). Reconnecter la radio."
+msgstr "Přenos BLE byl přerušen (XMODEM %d). Znovu připojte vysílač."
+
+#: BluetoothFrame.cpp:778
+msgid "Taille du fichier SD indisponible"
+msgstr "Nelze zjistit velikost souboru na kartě SD."
+
+#: BluetoothFrame.cpp:797
+msgid "Le fichier existe déjà sur le PC."
+msgstr "Soubor již v počítači existuje."
+
+#: BluetoothFrame.cpp:828
+#, c-format
+msgid "SD vers PC interrompu (XMODEM %d). Voir OpenAVRc_BLE.log."
+msgstr ""
+"Přenos z karty SD do počítače byl přerušen (XMODEM %d). Viz "
+"OpenAVRc_BLE.log."
+
+#: BluetoothFrame.cpp:897
+msgid "Supprimer"
+msgstr "Odstranit"
+
+#: BluetoothFrame.cpp:900
+msgid "Créer un répertoire"
+msgstr "Vytvořit složku"
+
+#: BLESelectDialog.cpp:25
+msgid "Choisir la radio OpenAVRc"
+msgstr "Vyberte vysílač OpenAVRc"
+
+#: BLESelectDialog.cpp:27
+msgid "OK"
+msgstr "OK"
+
+#: BLEScanDialog.cpp:25
+msgid "Recherche des radios BLE..."
+msgstr "Vyhledávání vysílačů BLE..."
+
+#: BLEScanDialog.cpp:48
+msgid "Connexion au service UART..."
+msgstr "Připojování ke službě UART..."
+
+#: BLEScanDialog.cpp:73
+msgid "Annulation..."
+msgstr "Rušení..."

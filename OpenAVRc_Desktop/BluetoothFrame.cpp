@@ -119,11 +119,11 @@ StaticBoxCom = new wxStaticBox(Panel1, ID_STATICBOX1, _("Communication"), wxPoin
 ComboBoxCom = new wxComboBox(Panel1, ID_COMBOBOX1, wxEmptyString, wxPoint(64,32), wxSize(80,23), 0, 0, wxCB_READONLY, wxDefaultValidator, _T("ID_COMBOBOX1"));
 BleStatus = new wxStaticText(Panel1, ID_BLESTATUS, wxEmptyString, wxPoint(152,34), wxSize(152,20), wxST_NO_AUTORESIZE, _T("ID_BLESTATUS"));
 StaticText1 = new wxStaticText(Panel1, ID_STATICTEXT1, _("Port :"), wxPoint(16,32), wxSize(40,16), wxALIGN_RIGHT, _T("ID_STATICTEXT1"));
-StaticText2 = new wxStaticText(Panel1, ID_STATICTEXT2, _("M�moire libre :"), wxPoint(312,48), wxSize(96,16), wxALIGN_RIGHT, _T("ID_STATICTEXT2"));
+StaticText2 = new wxStaticText(Panel1, ID_STATICTEXT2, _("Mémoire libre :"), wxPoint(312,48), wxSize(96,16), wxALIGN_RIGHT, _T("ID_STATICTEXT2"));
 StaticTextFreeMem = new wxStaticText(Panel1, ID_STATICTEXT3, _("------"), wxPoint(416,48), wxSize(56,16), wxALIGN_LEFT, _T("ID_STATICTEXT3"));
 StaticTextVersion = new wxStaticText(Panel1, ID_STATICTEXT4, wxEmptyString, wxPoint(24,64), wxSize(360,16), 0, _T("ID_STATICTEXT4"));
 BitmapButtonReboot = new wxBitmapButton(Panel1, ID_REBOOTBUTTON, wxArtProvider::GetBitmap(wxART_MAKE_ART_ID_FROM_STR(_T("wxART_WARNING")),wxART_BUTTON), wxPoint(568,24), wxSize(48,24), wxBU_AUTODRAW, wxDefaultValidator, _T("ID_REBOOTBUTTON"));
-BitmapButtonReboot->SetToolTip(_("Red�marrer"));
+BitmapButtonReboot->SetToolTip(_("Redémarrer"));
 StaticBoxLocal1 = new wxStaticBox(Panel1, ID_STATICBOX2, _("Local"), wxPoint(8,104), wxSize(216,296), 0, _T("ID_STATICBOX2"));
 StaticBoxSD = new wxStaticBox(Panel1, ID_STATICBOXSD, _("Carte SD"), wxPoint(232,104), wxSize(216,296), 0, _T("ID_STATICBOXSD"));
 TctrlSd = new wxTreeCtrl(Panel1, ID_TREECTRLSD, wxPoint(240,120), wxSize(200,272), wxTR_DEFAULT_STYLE, wxDefaultValidator, _T("ID_TREECTRLSD"));
@@ -258,7 +258,7 @@ void BluetoothFrame::ConnectBTCom(wxString name)
      BTComPort->disconnect();
      BleStatus->SetLabel(_("BLE hors ligne"));
      if(error!=94)
-       wxMessageBox(error==92 ? _("Aucun service BLE UART trouve. Verifier le C3 et la radio.") :
+       wxMessageBox(error==92 ? _("Aucun service BLE UART trouvé. Vérifier le C3 et la radio.") :
                     _("Connexion BLE impossible. Voir %TEMP%\\OpenAVRc_BLE.log"),
                     _("Bluetooth LE"),wxOK|wxICON_WARNING,this);
      return;
@@ -279,8 +279,7 @@ void BluetoothFrame::ConnectBTCom(wxString name)
   }
  else
   {
-   wxString intString = wxString::Format(wxT("%i"), error);
-   wxMessageBox("Erreur N�"+ intString + " port COM");
+   wxMessageBox(wxString::Format(_("Erreur du port COM (%d)."), (int)error));
   }
 }
 
@@ -333,7 +332,7 @@ wxString BluetoothFrame::sendCmdAndWaitForResp(wxString BTcommand, wxString* BTa
          comIsValid = false;
          BTComPort->disconnect();
          BleStatus->SetLabel(_("BLE hors ligne"));
-         wxMessageBox("BLE - voir %TEMP%/OpenAVRc_BLE.log");
+         wxMessageBox(_("BLE - voir %TEMP%\\OpenAVRc_BLE.log"));
          return "ERR";
         }
        // Keep the first NAK in the receive queue for XSend.
@@ -458,7 +457,7 @@ wxString BluetoothFrame::getAndShowRam()
    comIsValid = false;
    BTComPort->disconnect();
    BleStatus->SetLabel(_("BLE hors ligne"));
-   if(report) wxMessageBox(_("Aucune reponse RAM valide. Verifier le mode Desktop du C3 et quitter le menu BT de la radio."));
+   if(report) wxMessageBox(_("Aucune réponse RAM valide. Vérifier le mode Desktop du C3 et quitter le menu BT de la radio."));
    return "BLE_ERROR";
   }
 #endif
@@ -640,20 +639,20 @@ void BluetoothFrame::HddToSdCpy(wxString dest, wxString file)
     {
      const auto bytes = fileName.GetSize();
      if(bytes == wxInvalidSize || bytes.GetValue() > 2147483647UL)
-      { wxMessageBox("Taille locale invalide ou superieure a 2 Gio - 1"); return; }
+      { wxMessageBox(_("Taille locale invalide ou supérieure à 2 Gio - 1")); return; }
      uCliCommand += " ";
      uCliCommand += bytes.ToString();
     }
    else if(!capability.EndsWith("err: unknown cmd"))
-    { wxMessageBox("Pas de reponse valide a la commande size"); return; }
+    { wxMessageBox(_("Pas de réponse valide à la commande size")); return; }
    if(uCliCommand.length() > 99)
-    { wxMessageBox("Commande cp trop longue"); return; }
+    { wxMessageBox(_("Commande cp trop longue")); return; }
    wxString retVal = sendCmdAndWaitForResp(uCliCommand, &BTanwser);
 #ifdef USESERIAL
    if(!comIsValid) return;
    if(BTComPort->isBle() && retVal == "-8")
     {
-     wxMessageBox("Le fichier existe deja sur la carte SD");
+     wxMessageBox(_("Le fichier existe déjà sur la carte SD"));
      return;
     }
    if(!BTComPort->isBle())
@@ -667,7 +666,7 @@ void BluetoothFrame::HddToSdCpy(wxString dest, wxString file)
 #endif
     ret = XSend(file.c_str());
    }
-   if (retVal == "-8") wxMessageBox(_("Le fichier existe d�j�"));
+   if (retVal == "-8") wxMessageBox(_("Le fichier existe déjà"));
    if (ret)
     {
 #ifdef USESERIAL
@@ -769,14 +768,14 @@ void BluetoothFrame::SDToHddCpy(wxString dest, wxString file)
 //wxMessageBox(uCliCommand);
    wxString BTanwser = "";
    if(uCliCommand.length() > 99)
-    { wxMessageBox("Commande cp trop longue"); return; }
+    { wxMessageBox(_("Commande cp trop longue")); return; }
    long expected = -1;
    const auto reply = sendCmdAndWaitForResp("size SD" + file, &BTanwser);
    if(!reply.EndsWith("err: unknown cmd"))
     {
      if(!reply.StartsWith("SIZE=") || !reply.EndsWith("!") || reply.length() < 7 ||
         !reply.Mid(5, reply.length()-6).ToLong(&expected) || expected < 0 || expected > 2147483647L)
-      { wxMessageBox("Taille du fichier SD indisponible"); return; }
+      { wxMessageBox(_("Taille du fichier SD indisponible")); return; }
     }
    if (wxDirExists(dest)) // this is a dir ?
     {
@@ -795,7 +794,7 @@ void BluetoothFrame::SDToHddCpy(wxString dest, wxString file)
    dest += file.AfterLast('/');
 #if defined(USESERIAL) && defined(__WXMSW__)
    if(BTComPort->isBle() && wxFileExists(dest))
-    { wxMessageBox(_("Le fichier existe deja sur le PC.")); return; }
+    { wxMessageBox(_("Le fichier existe déjà sur le PC.")); return; }
 #endif
    sendCmdAndWaitForResp(uCliCommand, &BTanwser);
    if(!comIsValid) return;
@@ -898,7 +897,7 @@ void BluetoothFrame::OnTctrlSdItemRightClick(wxTreeEvent& event)
    pop.Append(POPUP_ID_DELETE, _("Supprimer"));
    if (IS_SD_ROOT(destName))
     {
-     pop.Append(POPUP_ID_CREATE_REPERTORY, _("Cr�er un r�pertoire")); // We don't support sub dir.
+     pop.Append(POPUP_ID_CREATE_REPERTORY, _("Créer un répertoire")); // We don't support sub dir.
     }
    PopupMenu(&pop);
   }
@@ -1030,7 +1029,7 @@ bool BluetoothFrame::TcpConnectTo(wxString ExtServerName)
  dynTcpConnectionOut = (TcpConnectionOut *)dynTcpClient->MakeConnection(hostName, ExtServerName, TcpTopicName);
  if (dynTcpConnectionOut)
   {
-   //wxMessageBox("trouv� !", "Client serveur");
+   //wxMessageBox("trouvé !", "Client serveur");
    dynTcpConnectionOut->Poke(TcpTopicName,"IPC OK");comIsValid = true;
    return true;
   }
