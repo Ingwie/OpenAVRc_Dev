@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<wxsmith>
+	<object class="wxDialog" name="BLESelectDialog">
+		<title>Bluetooth LE</title>
+		<size>408,236</size>
+		<id_arg>0</id_arg>
+		<style>wxDEFAULT_DIALOG_STYLE</style>
+		<object class="wxStaticText" name="ID_MESSAGE" variable="Message" member="yes">
+			<label>Choisir la radio OpenAVRc</label>
+			<pos>16,14</pos>
+			<size>376,21</size>
+		</object>
+		<object class="wxListBox" name="ID_RADIOS" variable="Radios" member="yes">
+			<pos>16,40</pos>
+			<size>376,136</size>
+			<style>wxLB_SINGLE|wxLB_HSCROLL</style>
+			<handler function="OnAccept" entry="EVT_LISTBOX_DCLICK" />
+		</object>
+		<object class="wxButton" name="ID_ACCEPTBUTTON" variable="AcceptButton" member="yes">
+			<label>OK</label>
+			<pos>192,192</pos>
+			<size>96,28</size>
+			<handler function="OnAccept" entry="EVT_BUTTON" />
+		</object>
+		<object class="wxButton" name="ID_CANCELBUTTON" variable="CancelButton" member="yes">
+			<label>Annuler</label>
+			<pos>296,192</pos>
+			<size>96,28</size>
+			<handler function="OnCancel" entry="EVT_BUTTON" />
+		</object>
+	</object>
+</wxsmith>

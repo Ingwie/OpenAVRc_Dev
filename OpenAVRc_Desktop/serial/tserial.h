@@ -38,6 +38,7 @@
 
 #include <stdio.h>
 #include <windows.h>
+#include <stdint.h>
 
 
 enum serial_parity {spNONE, spODD, spEVEN};
@@ -46,10 +47,12 @@ enum serial_parity {spNONE, spODD, spEVEN};
 /* -------------------------------------------------------------------- */
 /* -----------------------------  Tserial  ---------------------------- */
 /* -------------------------------------------------------------------- */
+#include "ble_native.h"
 class Tserial
 {
  // -------------------------------------------------------- //
 protected:
+ BleNative *ble;
  char              port[12];                      // port name "com1",...
  int               rate;                          // baudrate
  serial_parity     parityMode;
@@ -60,6 +63,10 @@ protected:
  // ++++++++++++++++++++++++++++++++++++++++++++++
 public:
  Tserial();
+ int scanBle(std::vector<std::wstring>& labels, bool (*pulse)(void*), void* user);
+ int connectBle(unsigned index, bool (*pulse)(void*), void* user);
+ bool isBle() const;
+ int bleCommand(const char *cmd, int len);
  ~Tserial();
  int           connect          (char *port_arg, int rate_arg,
                                  serial_parity parity_arg);
