@@ -53,6 +53,9 @@ class Tserial
  // -------------------------------------------------------- //
 protected:
  BleNative *ble;
+ bool slaveReserved;
+ bool reserveSlave();
+ void releaseSlave();
  char              port[12];                      // port name "com1",...
  int               rate;                          // baudrate
  serial_parity     parityMode;
@@ -62,10 +65,13 @@ protected:
  // .................. EXTERNAL VIEW .............
  // ++++++++++++++++++++++++++++++++++++++++++++++
 public:
+ static void sppLog(const char* fmt, ...);
  Tserial();
  int scanBle(std::vector<std::wstring>& labels, bool (*pulse)(void*), void* user);
  int connectBle(unsigned index, bool (*pulse)(void*), void* user);
  bool isBle() const;
+ bool refreshSlaveReservation();
+ bool hasSlaveReservation() const { return slaveReserved; }
  int bleCommand(const char *cmd, int len);
  ~Tserial();
  int           connect          (char *port_arg, int rate_arg,

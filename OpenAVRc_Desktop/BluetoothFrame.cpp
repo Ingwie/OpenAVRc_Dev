@@ -269,6 +269,10 @@ void BluetoothFrame::ConnectBTCom(wxString name)
  if (error == 0)
   {
    comIsValid = true;
+#ifdef USESERIAL
+   if (BTComPort->hasSlaveReservation())
+    BleStatus->SetLabel("TRAINER DISABLED");
+#endif
    Gauge->SetRange(100);
    Gauge->SetValue(0);
    if(getAndShowRam()=="BLE_ERROR") return;
@@ -317,6 +321,14 @@ wxString BluetoothFrame::sendCmdAndWaitForResp(wxString BTcommand, wxString* BTa
  if (comIsValid)
   {
 #ifdef USESERIAL
+   if (!BTComPort->isBle()) Tserial::sppLog("uCLI command: %s", (const char*)BTcommand.mb_str(wxConvUTF8));
+   if (!BTComPort->isBle() && !BTComPort->refreshSlaveReservation())
+    {
+     comIsValid = false;
+     BTComPort->disconnect();
+     BleStatus->SetLabel(wxEmptyString);
+     return "ERR";
+    }
    BTComPort->flush();  // flush buffer
 
    int16_t l = BTcommand.length();
@@ -665,6 +677,9 @@ void BluetoothFrame::HddToSdCpy(wxString dest, wxString file)
     wxWindowDisabler protect(BTComPort->isBle());
 #endif
     ret = XSend(file.c_str());
+#ifdef USESERIAL
+    if (!BTComPort->isBle()) Tserial::sppLog("XMODEM upload result=%d", ret);
+#endif
    }
    if (retVal == "-8") wxMessageBox(_("Le fichier existe déjà"));
    if (ret)
@@ -711,8 +726,9 @@ struct DesktopDownload {
  {
   if(!journal)return;
   SYSTEMTIME t;GetLocalTime(&t);
-  fprintf(journal,"%02u:%02u:%02u.%03u BLE C++ SD-PC V2.2 %s %ld\r\n",
-   t.wHour,t.wMinute,t.wSecond,t.wMilliseconds,label,value);
+  // Identify the Bluetooth transport in the log.
+  fprintf(journal,"%02u:%02u:%02u.%03u %s C++ SD-PC V2.2 %s %ld\r\n",
+   t.wHour,t.wMinute,t.wSecond,t.wMilliseconds,BTComPort->isBle()?"BLE":"SPP",label,value);
   fflush(journal);
  }
  int get(DWORD wait)
@@ -720,13 +736,15 @@ struct DesktopDownload {
   DWORD t=GetTickCount();
   do {
    char b;
-   if(BTComPort->getArray(&b,1)==1)return (unsigned char)b;
+   // Check SPP data availability before reading.
+   if((BTComPort->isBle() || BTComPort->getNbrOfBytes()>0) && BTComPort->getArray(&b,1)==1)return (unsigned char)b;
    if(GetTickCount()-lastPump>=25){lastPump=GetTickCount();wxYieldIfNeeded();}
    wxMilliSleep(2);
   }while(GetTickCount()-t<wait);
   return -1;
  }
- bool put(int v){return BTComPort->write((char)v)==1;}
+ // Send XMODEM control bytes through either transport.
+ bool put(int v){const uint8_t b=(uint8_t)v; return BTComPort->write(&b,1)==1;}
  bool crc(unsigned char* data,unsigned char* wire)
  {
   uint16_t check=CalcCRC((const char*)data,128);
@@ -793,8 +811,9 @@ void BluetoothFrame::SDToHddCpy(wxString dest, wxString file)
     }
    dest += file.AfterLast('/');
 #if defined(USESERIAL) && defined(__WXMSW__)
-   if(BTComPort->isBle() && wxFileExists(dest))
-    { wxMessageBox(_("Le fichier existe déjà sur le PC.")); return; }
+   // Do not overwrite an existing local file.
+   if(wxFileExists(dest))
+    { wxMessageBox(_("Le fichier existe dÃ©jÃ  sur le PC.")); return; }
 #endif
    sendCmdAndWaitForResp(uCliCommand, &BTanwser);
    if(!comIsValid) return;
@@ -803,16 +822,22 @@ void BluetoothFrame::SDToHddCpy(wxString dest, wxString file)
    int ret;
    {
 #ifdef USESERIAL
-    wxWindowDisabler protect(BTComPort->isBle());
+    // Prevent UI actions during the transfer.
+    wxWindowDisabler protect;
 #endif
 #if defined(USESERIAL) && defined(__WXMSW__)
-    if(BTComPort->isBle()) {
-     wxMilliSleep(250);
+    {
+     // Keep the BLE delay and reuse the receiver for SPP.
+     if(BTComPort->isBle()) wxMilliSleep(250);
      DesktopDownload transfer(Gauge);
      ret=transfer.receive(dest,expected);
-    } else
-#endif
+    }
+#else
     ret = XReceiveSized(dest.c_str(), expected);
+#endif
+#ifdef USESERIAL
+    if (!BTComPort->isBle()) Tserial::sppLog("XMODEM download result=%d", ret);
+#endif
    }
 //wxMessageBox(retVal);
    if (ret)

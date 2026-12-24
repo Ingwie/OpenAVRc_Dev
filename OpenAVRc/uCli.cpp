@@ -153,13 +153,14 @@ void uCli_process(void)
 #if defined(BLUETOOTH) && defined(XMODEM) && !defined(SIMU)
      // XMODEM owns RX synchronously and never passes binary data here.
      if(uCli.Context == desktopPuppy) lastDesktop = getTmr10ms();
-     if(!g_eeGeneral.BT.Master && RxChar == 0x1d)
+     if(RxChar == 0x1d)
       {
        uCli.Idx = 0;
        if(uCli.Context == desktopPuppy) { uCli.Context = CONTEXT_PUPPY; return; }
        continue;
       }
-     if(!g_eeGeneral.BT.Master && RxChar == 0x1e)
+     // Master also acknowledges Desktop without changing trainer context.
+     if(RxChar == 0x1e)
       {
        if(uCli.Idx == 1 && ReBuff.uCliCmdLine[0] == 0x1e)
         {
@@ -194,6 +195,9 @@ void uCli_process(void)
          memclear(ReBuff.uCliCmdLine, DIM(ReBuff.uCliCmdLine)); // reset all
          BT_Ser_flushRX();
         }
+       break;
+
+      case '\n': // Ignore the LF following CR.
        break;
 
       case BACK_SPACE:
@@ -282,12 +286,14 @@ static int8_t uCli_Cmd_help(const char ** argv, uint8_t argc)
   if(argc == 1)
   {
     BT_Ser_Println(PSTR("help: this help"));
+     _delay_ms(5); // Drain the prompt and first line.
     for(uint8_t Idx = 1; Idx < TBL_ITEM_NB(uCliCmd); Idx++)
     {
       strcpy_P(Buf, (char *)pgm_read_word(&uCliCmd[Idx].Name));
       BT_Ser_Print(Buf);BT_Ser_Print(PSTR(" "));
       strcpy_P(Buf, (char *)pgm_read_word(&uCliCmd[Idx].Help));
-      BT_Ser_Println(Buf);_delay_ms(1);
+      BT_Ser_Println(Buf);
+       _delay_ms(5); // Allow the small TX FIFO to drain.
     }
   }
   else if(argc == 2)
@@ -527,7 +533,9 @@ static int8_t uCli_Cmd_ver(const char ** argv, uint8_t argc)
   argc = argc;
   char buffer[BT_SERIAL_TX_FIFO_SIZE-1] = {0}; // do not overload the buffer
   strncpy_P(buffer, vers_stamp, 35);
-  BT_Ser_Println(PSTR("ver: "));BT_Ser_Println(buffer);
+  BT_Ser_Println(PSTR("ver: "));
+   _delay_ms(5); // Drain the header before sending the version.
+   BT_Ser_Println(buffer);
 
   return(0);
 }
