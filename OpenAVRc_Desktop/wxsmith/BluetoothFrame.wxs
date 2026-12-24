@@ -69,8 +69,8 @@
 			<object class="wxTreeCtrl" name="ID_TREECTRLSD" variable="TctrlSd" member="yes">
 				<image_list>&lt;none&gt;</image_list>
 				<tree_items>
-					<élément>TctrlSd</élément>
-					<élément>&lt;none&gt;</élément>
+					<item>TctrlSd</item>
+					<item>&lt;none&gt;</item>
 				</tree_items>
 				<items_text>
 					<item2>TctrlSd</item2>

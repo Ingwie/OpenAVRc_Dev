@@ -59,8 +59,8 @@ bool OpenAVRc_DesktopApp::OnInit()
   if (myLocale.Init(wxLocale::GetSystemLanguage(), wxLOCALE_LOAD_DEFAULT))
   {
     wxFileName exe(wxStandardPaths::Get().GetExecutablePath());
-    wxFileTranslationsLoader::AddCatalogLookupPathPrefix("OpenAVRc_Desktop/locales");
-    wxFileTranslationsLoader::AddCatalogLookupPathPrefix(exe.GetPathWithSep() + "OpenAVRc_Desktop/locales");
+    wxFileTranslationsLoader::AddCatalogLookupPathPrefix("locales");
+    wxFileTranslationsLoader::AddCatalogLookupPathPrefix(exe.GetPathWithSep() + "locales");
     myLocale.AddCatalog("OpenAVRc_Desktop", wxLANGUAGE_FRENCH);
   }
   else

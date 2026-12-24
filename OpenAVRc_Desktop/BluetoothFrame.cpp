@@ -71,6 +71,7 @@ wxString hostName;
 wxString TcpServerName;
 wxString TcpExtServerName;
 wxString TcpTopicName;
+wxString tcpResponce;
 #endif
 
 //popup menu ID
@@ -86,22 +87,22 @@ extern wxString AppPath;
 //*)
 
 //(*IdInit(BluetoothFrame)
-const long BluetoothFrame::ID_STATICBOX1 = wxNewId();
-const long BluetoothFrame::ID_COMBOBOX1 = wxNewId();
-const long BluetoothFrame::ID_BLESTATUS = wxNewId();
-const long BluetoothFrame::ID_STATICTEXT1 = wxNewId();
-const long BluetoothFrame::ID_STATICTEXT2 = wxNewId();
-const long BluetoothFrame::ID_STATICTEXT3 = wxNewId();
-const long BluetoothFrame::ID_STATICTEXT4 = wxNewId();
-const long BluetoothFrame::ID_REBOOTBUTTON = wxNewId();
-const long BluetoothFrame::ID_STATICBOX2 = wxNewId();
-const long BluetoothFrame::ID_STATICBOXSD = wxNewId();
-const long BluetoothFrame::ID_TREECTRLSD = wxNewId();
-const long BluetoothFrame::ID_GENERICDIRCTRL1 = wxNewId();
-const long BluetoothFrame::ID_BITMAPBUTTONREFRESH = wxNewId();
-const long BluetoothFrame::ID_GAUGE = wxNewId();
-const long BluetoothFrame::ID_PANEL1 = wxNewId();
-const long BluetoothFrame::ID_TIMERRX = wxNewId();
+const wxWindowID BluetoothFrame::ID_STATICBOX1 = wxNewId();
+const wxWindowID BluetoothFrame::ID_COMBOBOX1 = wxNewId();
+const wxWindowID BluetoothFrame::ID_BLESTATUS = wxNewId();
+const wxWindowID BluetoothFrame::ID_STATICTEXT1 = wxNewId();
+const wxWindowID BluetoothFrame::ID_STATICTEXT2 = wxNewId();
+const wxWindowID BluetoothFrame::ID_STATICTEXT3 = wxNewId();
+const wxWindowID BluetoothFrame::ID_STATICTEXT4 = wxNewId();
+const wxWindowID BluetoothFrame::ID_REBOOTBUTTON = wxNewId();
+const wxWindowID BluetoothFrame::ID_STATICBOX2 = wxNewId();
+const wxWindowID BluetoothFrame::ID_STATICBOXSD = wxNewId();
+const wxWindowID BluetoothFrame::ID_TREECTRLSD = wxNewId();
+const wxWindowID BluetoothFrame::ID_GENERICDIRCTRL1 = wxNewId();
+const wxWindowID BluetoothFrame::ID_BITMAPBUTTONREFRESH = wxNewId();
+const wxWindowID BluetoothFrame::ID_GAUGE = wxNewId();
+const wxWindowID BluetoothFrame::ID_PANEL1 = wxNewId();
+const wxWindowID BluetoothFrame::ID_TIMERRX = wxNewId();
 //*)
 
 BEGIN_EVENT_TABLE(BluetoothFrame,wxFrame)
@@ -119,11 +120,11 @@ StaticBoxCom = new wxStaticBox(Panel1, ID_STATICBOX1, _("Communication"), wxPoin
 ComboBoxCom = new wxComboBox(Panel1, ID_COMBOBOX1, wxEmptyString, wxPoint(64,32), wxSize(80,23), 0, 0, wxCB_READONLY, wxDefaultValidator, _T("ID_COMBOBOX1"));
 BleStatus = new wxStaticText(Panel1, ID_BLESTATUS, wxEmptyString, wxPoint(152,34), wxSize(152,20), wxST_NO_AUTORESIZE, _T("ID_BLESTATUS"));
 StaticText1 = new wxStaticText(Panel1, ID_STATICTEXT1, _("Port :"), wxPoint(16,32), wxSize(40,16), wxALIGN_RIGHT, _T("ID_STATICTEXT1"));
-StaticText2 = new wxStaticText(Panel1, ID_STATICTEXT2, _("MÃ©moire libre :"), wxPoint(312,48), wxSize(96,16), wxALIGN_RIGHT, _T("ID_STATICTEXT2"));
-StaticTextFreeMem = new wxStaticText(Panel1, ID_STATICTEXT3, _("------"), wxPoint(416,48), wxSize(56,16), wxALIGN_LEFT, _T("ID_STATICTEXT3"));
+StaticText2 = new wxStaticText(Panel1, ID_STATICTEXT2, _("Mémoire libre :"), wxPoint(160,32), wxSize(96,16), wxALIGN_RIGHT, _T("ID_STATICTEXT2"));
+StaticTextFreeMem = new wxStaticText(Panel1, ID_STATICTEXT3, _T("------"), wxPoint(264,32), wxSize(56,16), wxALIGN_LEFT, _T("ID_STATICTEXT3"));
 StaticTextVersion = new wxStaticText(Panel1, ID_STATICTEXT4, wxEmptyString, wxPoint(24,64), wxSize(360,16), 0, _T("ID_STATICTEXT4"));
 BitmapButtonReboot = new wxBitmapButton(Panel1, ID_REBOOTBUTTON, wxArtProvider::GetBitmap(wxART_MAKE_ART_ID_FROM_STR(_T("wxART_WARNING")),wxART_BUTTON), wxPoint(568,24), wxSize(48,24), wxBU_AUTODRAW, wxDefaultValidator, _T("ID_REBOOTBUTTON"));
-BitmapButtonReboot->SetToolTip(_("RedÃ©marrer"));
+BitmapButtonReboot->SetToolTip(_("Redémarrer"));
 StaticBoxLocal1 = new wxStaticBox(Panel1, ID_STATICBOX2, _("Local"), wxPoint(8,104), wxSize(216,296), 0, _T("ID_STATICBOX2"));
 StaticBoxSD = new wxStaticBox(Panel1, ID_STATICBOXSD, _("Carte SD"), wxPoint(232,104), wxSize(216,296), 0, _T("ID_STATICBOXSD"));
 TctrlSd = new wxTreeCtrl(Panel1, ID_TREECTRLSD, wxPoint(240,120), wxSize(200,272), wxTR_DEFAULT_STYLE, wxDefaultValidator, _T("ID_TREECTRLSD"));
@@ -134,14 +135,14 @@ Gauge = new wxGauge(Panel1, ID_GAUGE, 100, wxPoint(328,24), wxSize(224,16), 0, w
 TimerRX.SetOwner(this, ID_TIMERRX);
 TimerRX.Start(200, true);
 
-Connect(ID_COMBOBOX1,wxEVT_COMMAND_COMBOBOX_SELECTED,(wxObjectEventFunction)&BluetoothFrame::OnComboBoxComSelected);
-Connect(ID_COMBOBOX1,wxEVT_COMMAND_COMBOBOX_DROPDOWN,(wxObjectEventFunction)&BluetoothFrame::OnComboBoxComDropdown);
-Connect(ID_REBOOTBUTTON,wxEVT_COMMAND_BUTTON_CLICKED,(wxObjectEventFunction)&BluetoothFrame::OnBitmapButtonRebootClick);
-Connect(ID_TREECTRLSD,wxEVT_COMMAND_TREE_BEGIN_DRAG,(wxObjectEventFunction)&BluetoothFrame::OnTctrlSdBeginDrag);
-Connect(ID_TREECTRLSD,wxEVT_COMMAND_TREE_ITEM_RIGHT_CLICK,(wxObjectEventFunction)&BluetoothFrame::OnTctrlSdItemRightClick);
-Connect(ID_BITMAPBUTTONREFRESH,wxEVT_COMMAND_BUTTON_CLICKED,(wxObjectEventFunction)&BluetoothFrame::OnBitmapButtonRefreshClick);
-Connect(ID_TIMERRX,wxEVT_TIMER,(wxObjectEventFunction)&BluetoothFrame::OnTimerRXTrigger);
-Connect(wxID_ANY,wxEVT_CLOSE_WINDOW,(wxObjectEventFunction)&BluetoothFrame::OnClose);
+Connect(ID_COMBOBOX1, wxEVT_COMMAND_COMBOBOX_SELECTED, (wxObjectEventFunction)&BluetoothFrame::OnComboBoxComSelected);
+Connect(ID_COMBOBOX1, wxEVT_COMMAND_COMBOBOX_DROPDOWN, (wxObjectEventFunction)&BluetoothFrame::OnComboBoxComDropdown);
+Connect(ID_REBOOTBUTTON, wxEVT_COMMAND_BUTTON_CLICKED, (wxObjectEventFunction)&BluetoothFrame::OnBitmapButtonRebootClick);
+Connect(ID_TREECTRLSD, wxEVT_COMMAND_TREE_BEGIN_DRAG, (wxObjectEventFunction)&BluetoothFrame::OnTctrlSdBeginDrag);
+Connect(ID_TREECTRLSD, wxEVT_COMMAND_TREE_ITEM_RIGHT_CLICK, (wxObjectEventFunction)&BluetoothFrame::OnTctrlSdItemRightClick);
+Connect(ID_BITMAPBUTTONREFRESH, wxEVT_COMMAND_BUTTON_CLICKED, (wxObjectEventFunction)&BluetoothFrame::OnBitmapButtonRefreshClick);
+Connect(ID_TIMERRX, wxEVT_TIMER, (wxObjectEventFunction)&BluetoothFrame::OnTimerRXTrigger);
+Connect(wxID_ANY, wxEVT_CLOSE_WINDOW, (wxObjectEventFunction)&BluetoothFrame::OnClose);
 //*)
 
  {

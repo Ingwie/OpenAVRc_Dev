@@ -52,9 +52,14 @@ bool OpenAVRc_SimulatorApp::OnInit()
   wxSleep(1);
 
   // Translation
-  wxFileTranslationsLoader::AddCatalogLookupPathPrefix("OpenAVRc_Simulator/locales");
-  myLocale.AddCatalog("OpenAVRc_Simulator", wxLANGUAGE_FRENCH, "charset=UTF-8");
-  if (! myLocale.Init(wxLocale::GetSystemLanguage(), wxLOCALE_LOAD_DEFAULT))
+  if (myLocale.Init(wxLocale::GetSystemLanguage(), wxLOCALE_LOAD_DEFAULT))
+  {
+    wxFileName exe(wxStandardPaths::Get().GetExecutablePath());
+    wxFileTranslationsLoader::AddCatalogLookupPathPrefix("locales");
+    wxFileTranslationsLoader::AddCatalogLookupPathPrefix(exe.GetPathWithSep() + "locales");
+    myLocale.AddCatalog("OpenAVRc_Simulator", wxLANGUAGE_FRENCH);
+  }
+  else
   {
     wxLogError("The specified locale is not supported");
   }

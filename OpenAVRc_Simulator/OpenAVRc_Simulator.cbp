@@ -479,6 +479,7 @@
 			<Add option="-DSBUS=4" />
 			<Add option="-DSUMD=5" />
 			<Add option="-DSERIAL_PROTOCOL=CRSF" />
+			<Add option="-DUSE_TCP_LINKaa" />
 			<Add directory="$(CODEBLOCKS)/wxWidgets-3.1.0/include" />
 			<Add directory="$(PROJECT_DIR)" />
 		</Compiler>
@@ -897,6 +898,8 @@
 					<wxFrame wxs="wxsmith/uCliFrame.wxs" src="uCliFrame.cpp" hdr="uCliFrame.h" fwddecl="0" i18n="1" name="uCliFrame" language="CPP" />
 				</resources>
 			</wxsmith>
+			<code_completion />
+			<debugger />
 		</Extensions>
 	</Project>
 </CodeBlocks_project_file>

@@ -102,22 +102,22 @@ public:
 protected:
 
  //(*Identifiers(BluetoothFrame)
- static const long ID_STATICBOX1;
- static const long ID_COMBOBOX1;
- static const long ID_BLESTATUS;
- static const long ID_STATICTEXT1;
- static const long ID_STATICTEXT2;
- static const long ID_STATICTEXT3;
- static const long ID_STATICTEXT4;
- static const long ID_REBOOTBUTTON;
- static const long ID_STATICBOX2;
- static const long ID_STATICBOXSD;
- static const long ID_TREECTRLSD;
- static const long ID_GENERICDIRCTRL1;
- static const long ID_BITMAPBUTTONREFRESH;
- static const long ID_GAUGE;
- static const long ID_PANEL1;
- static const long ID_TIMERRX;
+ static const wxWindowID ID_STATICBOX1;
+ static const wxWindowID ID_COMBOBOX1;
+ static const wxWindowID ID_BLESTATUS;
+ static const wxWindowID ID_STATICTEXT1;
+ static const wxWindowID ID_STATICTEXT2;
+ static const wxWindowID ID_STATICTEXT3;
+ static const wxWindowID ID_STATICTEXT4;
+ static const wxWindowID ID_REBOOTBUTTON;
+ static const wxWindowID ID_STATICBOX2;
+ static const wxWindowID ID_STATICBOXSD;
+ static const wxWindowID ID_TREECTRLSD;
+ static const wxWindowID ID_GENERICDIRCTRL1;
+ static const wxWindowID ID_BITMAPBUTTONREFRESH;
+ static const wxWindowID ID_GAUGE;
+ static const wxWindowID ID_PANEL1;
+ static const wxWindowID ID_TIMERRX;
  //*)
 
  bool comIsValid;
@@ -156,7 +156,7 @@ private:
 };
 
 #if defined(USE_TCP_LINK)
- wxString tcpResponce;
+extern wxString tcpResponce;
 
 class TcpConnectionOut: public wxTCPConnection
 {

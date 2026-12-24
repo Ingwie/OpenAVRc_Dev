@@ -521,13 +521,6 @@
 							<label>BLUETOOTH</label>
 							<pos>312,230</pos>
 						</object>
-						<object class="wxCheckBox" name="ID_CHECKBOX48" variable="CheckBoxTELEM_OUT" member="yes">
-							<label>TELEM_OUT</label>
-							<tooltip>Sortie Télémétrie vers Application Telemetry Viewer</tooltip>
-							<pos>312,256</pos>
-							<size>136,24</size>
-							<handler function="OnCheckBoxTELEM_OUTClick" entry="EVT_CHECKBOX" />
-						</object>
 						<object class="wxChoice" name="ID_PROTOPCMCHOICE" variable="ChoicePCM_PROTOCOL" member="yes">
 							<selection>0</selection>
 							<pos>24,80</pos>
@@ -550,6 +543,13 @@
 							<label>SCC</label>
 							<pos>688,64</pos>
 							<size>58,16</size>
+						</object>
+						<object class="wxCheckBox" name="ID_CHECKBOX48" variable="CheckBoxTELEM_OUT" member="yes">
+							<label>TELEM&amp;OUT</label>
+							<pos>312,256</pos>
+							<size>136,24</size>
+							<tooltip>Sortie Télémétrie vers Application Telemetry Viewer</tooltip>
+							<handler function="OnCheckBoxTELEM_OUTClick" entry="EVT_CHECKBOX" />
 						</object>
 					</object>
 					<label>Options avancées</label>
