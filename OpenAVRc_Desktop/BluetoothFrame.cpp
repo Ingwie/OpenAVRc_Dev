@@ -813,7 +813,7 @@ void BluetoothFrame::SDToHddCpy(wxString dest, wxString file)
 #if defined(USESERIAL) && defined(__WXMSW__)
    // Do not overwrite an existing local file.
    if(wxFileExists(dest))
-    { wxMessageBox(_("Le fichier existe déjà sur le PC.")); return; }
+    { wxMessageBox(_("Le fichier existe dÃ©jÃ  sur le PC.")); return; }
 #endif
    sendCmdAndWaitForResp(uCliCommand, &BTanwser);
    if(!comIsValid) return;
