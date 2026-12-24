@@ -55,6 +55,7 @@ const pm_char STR_BTACTIVE[] PROGMEM = TR_ACTIVED;
 void loadDataFromModule()
 {
  ReBuff.bluetooth.firstMenuRun = 0;
+ if (!g_eeGeneral.BT.Power || !BT_POWER_IS_ON()) return;
  BT_Wait_Screen();
  bluetooth_AtCmdMode(ON);
 
@@ -87,7 +88,8 @@ void writeDataToModule(uint8_t choice)
 {
  if ((choice == ITEM_BT_ONOFF) || (g_eeGeneral.BT.Power)) // skip setting if power is off
   {
-   bluetooth_AtCmdMode(ON);
+   if (choice != ITEM_BT_ONOFF && choice != ITEM_BT_ROLE)
+     bluetooth_AtCmdMode(ON);
    switch(choice)
     {
     case ITEM_BT_ONOFF :
@@ -153,7 +155,6 @@ void menuGeneralBluetooth(uint8_t event)
 {
  if (g_eeGeneral.BT.Power)
   {
-   BT_KEY_ON();
    if (BT_POWER_IS_ON())
    {
       for(uint8_t i = 0; i < 3 ; ++i)
